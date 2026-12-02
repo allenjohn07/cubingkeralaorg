@@ -1,32 +1,31 @@
-name: Astro App CI/CD
+name: CI/CD
 
-# Scoped to astro-app/ only — the parallel Astro/Cloudflare rewrite being
-# built on refactor/core-architecture. Deliberately separate from
-# main-branch-ci.yml, which keeps deploying the live Next.js app to Vercel
-# untouched until Phase 10's actual cutover (see the migration plan doc).
+# Builds, type-checks and (from the fork's main) deploys the app to
+# Cloudflare Workers, then mirrors the deployed commit to upstream. The app
+# lives at the repo root. Docs-only changes don't trigger a deploy.
 on:
   push:
     branches: [main]
-    paths:
-      - "astro-app/**"
-      - ".github/workflows/astro-app-ci.yml"
+    paths-ignore:
+      - "README.md"
+      - "LICENSE"
+      - "AGENTS.md"
+      - ".claude/**"
   pull_request:
     branches: [main]
-    paths:
-      - "astro-app/**"
-      - ".github/workflows/astro-app-ci.yml"
+    paths-ignore:
+      - "README.md"
+      - "LICENSE"
+      - "AGENTS.md"
+      - ".claude/**"
   # Lets this be re-run manually (Actions tab -> Run workflow) without
-  # needing a dummy commit that happens to touch a path the triggers above
-  # care about — an empty commit doesn't, since it changes no paths at all.
+  # needing a dummy commit — e.g. after a docs-only push that the
+  # paths-ignore above skipped.
   workflow_dispatch:
 
 permissions:
   contents: write
   pull-requests: write
-
-defaults:
-  run:
-    working-directory: astro-app
 
 jobs:
   build:
@@ -40,7 +39,6 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: astro-app/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -79,7 +77,6 @@ jobs:
         with:
           node-version: "22"
           cache: "npm"
-          cache-dependency-path: astro-app/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -109,7 +106,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               commit_sha: sha,
-              body: `🚀 astro-app deployed to Cloudflare Workers.\n\n✅ Build + type-check passed\n🌐 Live at https://cubingkerala.com`
+              body: `🚀 Deployed to Cloudflare Workers.\n\n✅ Build + type-check passed\n🌐 Live at https://cubingkerala.com`
             })
 
       - name: Sync fork main to upstream
@@ -124,7 +121,6 @@ jobs:
           GH_TOKEN: ${{ secrets.SYNC_UPSTREAM_TOKEN }}
         run: |
           set -euo pipefail
-          cd ..
           if [ -z "${GH_TOKEN}" ]; then
             echo "SYNC_UPSTREAM_TOKEN secret is empty; skipping upstream sync."
             exit 0

@@ -1,4 +1,4 @@
-// Astro PUBLIC_* build-time var (see astro-app/.env.example) — same pattern
+// Astro PUBLIC_* build-time var (see .env.example) — same pattern
 // as config/social.ts's WHATSAPP_GROUP_URL. Defaults to the /media/* route
 // in src/worker.ts, which streams the `cubingkerala-media` R2 bucket from
 // our own domain (HTTP/2+3, real Cache-Control, edge-cached) instead of the

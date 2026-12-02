@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 // Ported from the old Next.js app's RefreshButton — public, no admin check
 // (get-competitions is a public GET endpoint). Simplified to a page reload
 // on success rather than local re-render state, matching JoinButton/
-// AddMemberForm's pattern elsewhere in astro-app.
+// AddMemberForm's pattern elsewhere in this app.
 export function RefreshButton() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 

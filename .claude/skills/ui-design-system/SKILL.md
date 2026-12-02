@@ -3,7 +3,7 @@ name: ui-design-system
 description: Cubing Kerala (Astro rewrite) UI/design-system reference — layout primitives, the shared table system, dark mode wiring, button/link conventions, and established component patterns. Load before building or changing any visual section, page, or component in astro-app/, so new work stays consistent with what already exists.
 ---
 
-# Cubing Kerala — UI design system (astro-app)
+# Cubing Kerala — UI design system
 
 Reference this before adding or changing anything visual. The rule of thumb: **reuse
 an established primitive instead of inventing a new one-off pattern.** If something

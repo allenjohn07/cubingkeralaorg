@@ -1,6 +1,6 @@
 # Agent instructions (Cubing Kerala)
 
-Cubing Kerala is an Astro + Cloudflare Workers app, live at [cubingkerala.com](https://cubingkerala.com). All code lives under **`astro-app/`** — every command in this file runs from there, not the repo root. (The old Next.js/Prisma/Vercel version of this app has been removed; if you see a reference to it anywhere, it's stale.)
+Cubing Kerala is an Astro + Cloudflare Workers app, live at [cubingkerala.com](https://cubingkerala.com). The app lives at the repo root — every command in this file runs from there. (It used to sit in an `astro-app/` subfolder, and before that there was an old Next.js/Prisma/Vercel version; if you see a reference to either anywhere, it's stale.)
 
 ## Never commit or push — give instructions instead
 
@@ -23,10 +23,10 @@ Commit message style: short imperative subject line, optional body explaining *w
 
 - Never read, open, `cat`, or paste the contents of `.env`, `.env.local`,
   `.env.*.local`, `.dev.vars`, `.dev.vars.*`, or any file holding real credentials.
-- Use [`astro-app/.env.example`](astro-app/.env.example) to learn what variables exist
+- Use [`.env.example`](.env.example) to learn what variables exist
   and their shape — it documents two separate systems: Worker secrets/bindings (read via
-  `cloudflare:workers`, local values in `astro-app/.dev.vars`) and Astro/Vite `PUBLIC_*`
-  build-time vars (read via `import.meta.env`, local values in `astro-app/.env`/`.env.local`).
+  `cloudflare:workers`, local values in `.dev.vars`) and Astro/Vite `PUBLIC_*`
+  build-time vars (read via `import.meta.env`, local values in `.env`/`.env.local`).
 - Never commit secrets, tokens, or real credential values. Flag it to the user instead
   of fixing it silently if you ever see one staged.
 - Tell the user to set real values via `wrangler secret put <NAME>` (Worker secrets) or
@@ -36,7 +36,7 @@ Commit message style: short imperative subject line, optional body explaining *w
 ## UI / design consistency
 
 Before building or changing anything visual — a new section, a new page, a tweak to an
-existing component — load the `ui-design-system` skill (`astro-app/.claude/skills/ui-design-system/SKILL.md`
+existing component — load the `ui-design-system` skill (`.claude/skills/ui-design-system/SKILL.md`
 if the skill isn't surfaced by name). It documents the layout primitives, the shared table
 system, color tokens / dark mode wiring, button and link conventions, and the patterns
 already established across the site (hero marquee, side-by-side content sections, preview
@@ -46,10 +46,9 @@ instead of inventing a new one-off pattern.
 
 ## Verification ritual (every change)
 
-No lint/test scripts exist in `astro-app/` yet, so verification is:
+No lint/test scripts exist yet, so verification is:
 
 ```bash
-cd astro-app
 npx tsc --noEmit
 npm run build
 # inspect dist/client/**/*.html (or grep) for the markup you expect to see
@@ -83,12 +82,12 @@ Before starting a dev server to check a change:
 
 - **Stack:** Astro (SSR, `@astrojs/cloudflare` adapter, Workers mode) + React islands,
   TypeScript, Tailwind CSS v4, Cloudflare D1 (Drizzle ORM), Cloudflare R2.
-- **Deploy:** GitHub Actions ([`astro-app-ci.yml`](.github/workflows/astro-app-ci.yml)) —
+- **Deploy:** GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) —
   triggers on push to `main` on the fork (`allenjohn07/cubingkeralaorg`), builds,
   applies D1 migrations, deploys via `wrangler deploy`, then mirrors the commit to
   upstream (`cubingkeralaorg/cubingkerala`). Needs `CLOUDFLARE_API_TOKEN`,
   `CLOUDFLARE_ACCOUNT_ID`, and `SYNC_UPSTREAM_TOKEN` set as repo secrets on the fork.
-- **Cron:** a native Cloudflare Cron Trigger (see `astro-app/src/worker.ts`'s
+- **Cron:** a native Cloudflare Cron Trigger (see `src/worker.ts`'s
   `scheduled()` export) runs the WCA member/competition sync daily — not a GitHub
   Actions workflow.
 

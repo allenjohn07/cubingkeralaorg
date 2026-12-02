@@ -4,7 +4,7 @@ import { renderCompetitionInformation } from "./render-information";
 // Unlike everything else ported so far, the competition detail page is NOT
 // D1-backed in production — the real Next.js app fetches this live from the
 // public WCA API on every request (no caching, no DB), and passes the raw
-// response straight through. astro-app's Competition/CompetitionDetail/
+// response straight through. This app's Competition/CompetitionDetail/
 // CompetitionResultEntry types were hand-picked subsets invented during the
 // mock-data-only UI phase, so these two functions map the real (much
 // larger) WCA response shape onto those existing types rather than

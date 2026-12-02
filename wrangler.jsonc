@@ -2,6 +2,9 @@
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"compatibility_date": "2026-10-12",
 	"compatibility_flags": ["global_fetch_strictly_public"],
+	// The deployed Worker's name — NOT the folder (the app used to live in an
+	// astro-app/ subfolder). Don't rename it: a new name deploys a brand-new
+	// Worker without this one's secrets or the cubingkerala.com domain.
 	"name": "astro-app",
 	"main": "./src/worker.ts",
 	"assets": {

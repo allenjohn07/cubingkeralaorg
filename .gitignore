@@ -25,9 +25,9 @@ pnpm-debug.log*
 .dev.vars.*
 
 # Playwright: saved login session (holds a real auth cookie) + run artifacts
-astro-app/e2e/.auth/
-astro-app/test-results/
-astro-app/playwright-report/
+e2e/.auth/
+test-results/
+playwright-report/
 
 # macOS-specific files
 .DS_Store

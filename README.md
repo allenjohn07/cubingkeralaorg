@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="astro-app/public/cubingkerala_logo.svg" alt="Cubing Kerala logo" width="96" />
+  <img src="public/cubingkerala_logo.svg" alt="Cubing Kerala logo" width="96" />
 </p>
 
 <h3 align="center">Cubing Kerala</h3>
 
 <p align="center">
-  <a href="https://github.com/cubingkeralaorg/cubingkerala/actions/workflows/astro-app-ci.yml">
-    <img src="https://github.com/cubingkeralaorg/cubingkerala/actions/workflows/astro-app-ci.yml/badge.svg" alt="CI/CD Status" />
+  <a href="https://github.com/cubingkeralaorg/cubingkerala/actions/workflows/ci.yml">
+    <img src="https://github.com/cubingkeralaorg/cubingkerala/actions/workflows/ci.yml/badge.svg" alt="CI/CD Status" />
   </a>
   <a href="https://github.com/cubingkeralaorg/cubingkerala/actions/workflows/codeql.yml">
     <img src="https://github.com/cubingkeralaorg/cubingkerala/actions/workflows/codeql.yml/badge.svg" alt="CodeQL Status" />
@@ -37,7 +37,7 @@ Astro (SSR) + React islands, on Cloudflare Workers. Cloudflare D1 (via Drizzle) 
 
 ```bash
 git clone https://github.com/cubingkeralaorg/cubingkerala.git
-cd cubingkerala/astro-app
+cd cubingkerala
 npm install
 
 cp .env.example .dev.vars   # fill in CLIENT_ID, CLIENT_SECRET, ADMIN_WCA_ID, ADMIN_USER_ID
@@ -45,9 +45,9 @@ npx wrangler d1 migrations apply cubingkerala --local
 npm run dev
 ```
 
-Open [http://localhost:4321](http://localhost:4321). Everything runs from `astro-app/`, not the repo root.
+Open [http://localhost:4321](http://localhost:4321).
 
-See [`astro-app/.env.example`](astro-app/.env.example) for the full environment variable list, and [`AGENTS.md`](AGENTS.md) for the contributor/agent checklist (secrets handling, verification steps, UI conventions, deploy pipeline).
+See [`.env.example`](.env.example) for the full environment variable list, and [`AGENTS.md`](AGENTS.md) for the contributor/agent checklist (secrets handling, verification steps, UI conventions, deploy pipeline).
 
 ## Contributing
 

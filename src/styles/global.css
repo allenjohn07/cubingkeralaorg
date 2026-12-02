@@ -121,7 +121,7 @@ ul {
   }
 
   .dark {
-    --background: 20 12% 7%;
+    --background: 0 0% 7%;
     --foreground: 40 20% 95%;
     --card: 20 10% 11%;
     --card-foreground: 40 20% 95%;

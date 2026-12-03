@@ -1,15 +1,14 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import HeroSection from "@/components/home/hero-section";
-import { HeroPhotoMarquee } from "@/components/home/photo-strip-section";
+import { PhotoWall, toWallColumns } from "@/components/home/photo-wall";
+import { LandingSection } from "@/components/home/landing-blocks";
 import { UpcomingCompetitionsSection, PastCompetitionsSection } from "@/components/home/competitions-preview-section";
 import { HighlightVideoSection } from "@/components/home/highlight-video-section";
 import { AchievementBanner } from "@/components/home/achievement-banner";
 import { RankingsPreviewSection } from "@/components/home/rankings-preview-section";
 import { MembersPreviewSection } from "@/components/home/members-preview-section";
 import { CommunityBannerSection } from "@/components/home/community-banner-section";
-import { SectionDivider } from "@/components/home/section-divider";
-import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
 import { env } from "cloudflare:workers";
 import { getDb } from "@/db/client";
 import { getUpcomingCompetitions, getPastCompetitions } from "@/db/queries/competitions";
@@ -39,67 +38,83 @@ const [wcaSummaries, rankingsWcaData] = await Promise.all([
   getRankingsWcaDataForMembers(db, memberWcaIds),
 ]);
 
-// Alternate by insertion order into two rows so a newly admin-added photo
-// always lands in whichever row has fewer, keeping the marquee balanced.
-// Tiles render 220–260px wide: 320w for 1x screens, 640w for 2x.
-const toTile = (p: (typeof photos)[number]) => ({
-  src: mediaImageUrl(p.path, 640),
-  srcSet: mediaImageSrcSet(p.path, [320, 640]),
-  alt: p.alt,
-});
-const photoRow1 = photos.filter((_, index) => index % 2 === 0).map(toTile);
-const photoRow2 = photos.filter((_, index) => index % 2 === 1).map(toTile);
+// Photo wall tiles render ~20vw wide on desktop (33vw on phones): 320w
+// for small screens, 640w for 2x / larger ones.
+const wallColumns = toWallColumns(
+  photos.map((photo) => ({
+    src: mediaImageUrl(photo.path, 640),
+    srcSet: mediaImageSrcSet(photo.path, [320, 640]),
+    alt: photo.alt,
+  })),
+);
+
+// Live data for the hero's "Next →" link.
+const next = upcoming[0];
 ---
 
 <Layout
   title="Cubing Kerala | Rubik's Cube Community & Competitions"
   footerTopPaddingClassName="pt-10"
 >
-  {/* Hero + photo marquee fill the first screen (viewport minus the 64px
-      sticky navbar), centered as one cohesive block with a fixed gap
-      between them — not justify-between, which stretched that gap to
-      absorb all the leftover space on taller screens and pushed the
-      photos too far down, away from the hero text above them. The marquee
-      is pure CSS (no client directive) — nothing to hydrate. */}
-  <div class="flex min-h-[calc(90dvh-4rem)] flex-col justify-center gap-12">
-    <HeroSection />
-    <HeroPhotoMarquee row1={photoRow1} row2={photoRow2} />
+  {/* Laid out after linear.app's landing page: a left-aligned headline with
+      a "Next →" link, a photo wall of the community (where Linear shows its
+      product screenshot), then sections (small
+      label, big heading, content). */}
+  {/* Hero + photo wall fill exactly the first screen (viewport minus the
+      4rem navbar): the hero keeps its natural height and the wall grows to
+      take whatever is left, down to the bottom edge. */}
+  <div class="flex min-h-[calc(100svh-4rem)] flex-col pb-6">
+    <HeroSection next={next ? { id: next.id, name: next.name } : null} />
+    <PhotoWall columns={wallColumns} />
   </div>
 
-  {/* Every section below is split by a dotted SectionDivider, with gap-14
-      on either side of it — the same 112px between sections the page used
-      before the dividers, just with the rule centered in it. Table sections
-      get the same wide container the real /competitions, /rankings, and
-      /members pages use (the others carry their own). Each section eases
-      in as it scrolls into view (data-reveal, see global.css). */}
-  <div class="mt-14 flex flex-col gap-14">
-    <SectionDivider />
-    <div data-reveal>
-      <HighlightVideoSection client:visible />
+  <div class="mt-24 flex flex-col gap-28 sm:mt-32 sm:gap-36">
+    <div>
+      <LandingSection
+        label="Competitions"
+        title="Official WCA competitions, all over Kerala"
+      >
+        <div class="flex flex-col gap-14">
+          <UpcomingCompetitionsSection client:visible upcoming={upcoming} />
+          <PastCompetitionsSection client:visible past={past} />
+        </div>
+      </LandingSection>
     </div>
-    <SectionDivider />
-    <div data-reveal class={NAVBAR_CONTAINER_CLASS}>
-      <UpcomingCompetitionsSection client:visible upcoming={upcoming} />
+
+    <div>
+      <LandingSection
+        label="Rankings"
+        title="See where you stand in Kerala"
+      >
+        <RankingsPreviewSection client:visible members={members} rankingsWcaData={rankingsWcaData} />
+      </LandingSection>
     </div>
-    <SectionDivider />
-    <div data-reveal class={NAVBAR_CONTAINER_CLASS}>
-      <PastCompetitionsSection client:visible past={past} />
+
+    <div>
+      <LandingSection
+        label="Community"
+        title="Everything in between"
+      >
+        {/* Video and record side by side on large screens, each with its
+            description underneath; stacked on smaller screens. */}
+        <div class="grid gap-16 lg:grid-cols-2 lg:gap-12">
+          <HighlightVideoSection client:visible />
+          <AchievementBanner />
+        </div>
+      </LandingSection>
     </div>
-    <SectionDivider />
-    <div data-reveal class={NAVBAR_CONTAINER_CLASS}>
-      <AchievementBanner />
-    </div>
-    <SectionDivider />
-    <div data-reveal class={NAVBAR_CONTAINER_CLASS}>
-      <RankingsPreviewSection client:visible members={members} rankingsWcaData={rankingsWcaData} />
-    </div>
-    <SectionDivider />
-    <div data-reveal class={NAVBAR_CONTAINER_CLASS}>
-      <MembersPreviewSection members={members} wcaSummaries={wcaSummaries} />
-    </div>
-    <SectionDivider />
-    <div data-reveal>
-      <CommunityBannerSection />
+
+    <div>
+      <LandingSection
+        label="Members"
+        title="Run by cubers, for cubers"
+      >
+        {/* Same gap as between landing sections (gap-28 sm:gap-36 above). */}
+        <div class="flex flex-col gap-28 sm:gap-36">
+          <MembersPreviewSection members={members} wcaSummaries={wcaSummaries} />
+          <CommunityBannerSection />
+        </div>
+      </LandingSection>
     </div>
   </div>
 </Layout>

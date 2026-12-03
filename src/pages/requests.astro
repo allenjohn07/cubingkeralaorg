@@ -1,4 +1,5 @@
 ---
+import { DESCRIPTION_TEXT, PAGE_TITLE, SUBSECTION_TITLE } from "@/lib/typography";
 import Layout from "@/layouts/Layout.astro";
 import { RequestsAdminPage } from "@/components/requests/requests-admin-page";
 import { PhotoGalleryAdmin } from "@/components/requests/photo-gallery-admin";
@@ -28,23 +29,23 @@ const galleryPhotos = photos.map((p) => ({ id: p.id, url: mediaUrl(p.path), alt:
 
 <Layout title="Requests | Cubing Kerala" description="Requests to join Rubik's Cube community in Kerala">
   <div class={`${NAVBAR_CONTAINER_CLASS} py-6 sm:py-10`}>
-    <div data-reveal class="mb-6 flex flex-col gap-2 sm:mb-10">
-      <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Requests</h1>
-      <p class="text-sm text-muted-foreground md:text-base">
+    <div class="mb-6 flex flex-col gap-2 sm:mb-10">
+      <h1 class={PAGE_TITLE}>Requests</h1>
+      <p class={DESCRIPTION_TEXT}>
         Review pending membership requests and manage existing members.
       </p>
     </div>
-    <div data-reveal>
+    <div>
       <RequestsAdminPage client:load initialRequests={requests} initialMembers={members} />
     </div>
 
-    <div data-reveal class="mt-16 flex flex-col gap-3">
-      <h2 class="text-lg font-semibold tracking-tight">Homepage gallery photos</h2>
+    <div class="mt-16 flex flex-col gap-3">
+      <h2 class={SUBSECTION_TITLE}>Homepage gallery photos</h2>
       <PhotoGalleryAdmin client:load initialPhotos={galleryPhotos} />
     </div>
 
-    <div data-reveal class="mt-16 flex flex-col gap-3">
-      <h2 class="text-lg font-semibold tracking-tight">Send competition email</h2>
+    <div class="mt-16 flex flex-col gap-3">
+      <h2 class={SUBSECTION_TITLE}>Send competition email</h2>
       <SendCompetitionEmail
         client:load
         upcomingCompetitions={upcomingCompetitions}

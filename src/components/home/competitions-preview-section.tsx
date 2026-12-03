@@ -18,6 +18,7 @@ import {
   DATA_GRID_WRAP,
 } from "@/components/ui/data-grid";
 import type { Competition } from "@/types/competition";
+import { DESCRIPTION_TEXT, SUBSECTION_TITLE, TEXT_LINK } from "@/lib/typography";
 
 function CompetitionsPreviewTable({
   competitions,
@@ -83,8 +84,8 @@ function CompetitionsPreviewTable({
 export function UpcomingCompetitionsSection({ upcoming }: { upcoming: Competition[] }) {
   return (
     <section>
-      <h2 className="mb-1.5 text-sm font-medium">Upcoming competitions</h2>
-      <p className="mb-5 text-muted-foreground">Each is a full day of official rounds, open to all ages.</p>
+      <h2 className={`mb-1.5 ${SUBSECTION_TITLE}`}>Upcoming competitions</h2>
+      <p className={`mb-5 ${DESCRIPTION_TEXT}`}>Each is a full day of official rounds, open to all ages.</p>
       <CompetitionsPreviewTable
         competitions={upcoming}
         emptyMessage="No upcoming competitions right now. Check back soon."
@@ -96,7 +97,7 @@ export function UpcomingCompetitionsSection({ upcoming }: { upcoming: Competitio
 export function PastCompetitionsSection({ past }: { past: Competition[] }) {
   return (
     <section>
-      <h3 className="mb-3 text-sm font-medium">Past competitions</h3>
+      <h3 className={`mb-3 ${SUBSECTION_TITLE}`}>Past competitions</h3>
       <div className="relative">
         <CompetitionsPreviewTable competitions={past} emptyMessage="No past competitions yet." />
         <div
@@ -105,7 +106,7 @@ export function PastCompetitionsSection({ past }: { past: Competition[] }) {
         />
       </div>
       <p className="mt-3 text-sm">
-        <a href="/competitions" className="text-primary hover:underline">
+        <a href="/competitions" className={TEXT_LINK}>
           View all competitions →
         </a>
       </p>

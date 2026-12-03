@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Moon, Sun } from "lucide-react";
 import { NAV_LINKS } from "@/config/navigation";
+import { WHATSAPP_GROUP_URL } from "@/config/social";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { BuiltByLink } from "../footer";
 import { NAVBAR_CONTAINER_CLASS } from "./layout";
@@ -8,15 +9,6 @@ import { cn } from "@/lib/utils";
 
 /** Keep in sync with the navbar row's `h-16` — the sheet drops in below the navbar. */
 const NAVBAR_HEIGHT_CLASS = "top-16";
-
-/**
- * tailwindcss-animate (now tw-animate-css) scopes animate-in/out's default
- * animation-duration to the `data-[state=...]` attribute selector, which
- * out-specifies a bare `duration-*` utility. Match that scoping here so our
- * slower duration actually wins.
- */
-const SHEET_ANIMATION_DURATION_CLASS =
-  "data-[state=open]:duration-150 data-[state=closed]:duration-150";
 
 const LINK_CLASS =
   "py-5 text-left text-2xl font-medium tracking-tight text-foreground transition-colors hover:text-primary";
@@ -67,9 +59,11 @@ export function MobileMenu({
         side="none"
         hideCloseButton
         onOpenAutoFocus={(event) => event.preventDefault()}
-        overlayClassName={cn(NAVBAR_HEIGHT_CLASS, SHEET_ANIMATION_DURATION_CLASS)}
+        overlayClassName={NAVBAR_HEIGHT_CLASS}
         className={cn(
-          "flex flex-col gap-0 overflow-hidden bg-background p-0 shadow-lg",
+          // border-t: the sheet starts at top-16 and sits above the navbar, so it
+          // covers the navbar's 1px bottom border — redraw the same line here.
+          "flex flex-col gap-0 overflow-hidden border-t border-border/50 bg-background p-0 shadow-lg",
           NAVBAR_HEIGHT_CLASS,
           "bottom-0 left-0 w-full max-w-none",
         )}
@@ -82,7 +76,7 @@ export function MobileMenu({
           aria-label="Mobile menu"
           className={cn(
             NAVBAR_CONTAINER_CLASS,
-            "flex flex-1 flex-col divide-y divide-border pt-4",
+            "flex flex-1 flex-col divide-y divide-border/50 pt-4",
           )}
         >
           {links.map((link) => {
@@ -98,6 +92,10 @@ export function MobileMenu({
               </a>
             );
           })}
+
+          <a href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer" onClick={onClose} className={LINK_CLASS}>
+            WhatsApp
+          </a>
 
           {isLoggedIn ? (
             <button

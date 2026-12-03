@@ -17,11 +17,6 @@ export const NAVBAR_LINKS_GAP_CLASS = "gap-5";
 
 export const NAVBAR_LOGO_LINK_CLASS = "text-sm font-semibold tracking-tight text-foreground";
 
-/** Plain text links — muted, green on hover, no padding or background pill.
- * `pointer-events-auto` matters specifically for the desktop nav, which
- * sits inside a `pointer-events-none` full-width overlay (see navbar.tsx)
- * so that overlay's own invisible bounding box can't block clicks on the
- * logo/login/hamburger around it — only the actual link text re-enables
- * clicks. */
+/** Plain text links — muted, green on hover, no padding or background pill. */
 export const NAVBAR_LINK_CLASS =
-  "pointer-events-auto text-sm text-muted-foreground transition-colors hover:text-primary";
+  "text-sm text-muted-foreground transition-colors hover:text-primary";

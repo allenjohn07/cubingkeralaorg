@@ -8,6 +8,7 @@ import type { RankingsWcaEntry, WcaTeamMembership } from "@/types/ranking";
 import { capitalizeRole } from "@/utils/member-utils";
 import { getTeamName, formatDelegateStatus } from "@/utils/wca-teams";
 import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
+import { DESCRIPTION_TEXT, PAGE_TITLE, SUBSECTION_TITLE } from "@/lib/typography";
 
 interface MemberDetailProps {
   member: RequestInfo;
@@ -54,7 +55,7 @@ export function MemberDetail({ member, summary, wcaData, tags }: MemberDetailPro
               </div>
             )}
             <div className="flex min-w-0 flex-col gap-1.5">
-              <h1 className="text-2xl font-semibold tracking-tight">{displayName}</h1>
+              <h1 className={PAGE_TITLE}>{displayName}</h1>
               <Badge className="w-fit px-2 py-0 text-[0.6875rem] font-medium tracking-wide">
                 {capitalizeRole(member.role)}
               </Badge>
@@ -128,9 +129,9 @@ export function MemberDetail({ member, summary, wcaData, tags }: MemberDetailPro
         </div>
 
         <div className="flex w-full flex-col gap-3 lg:max-w-2xl lg:justify-self-end">
-          <h2 className="text-lg font-semibold tracking-tight">Personal records</h2>
+          <h2 className={SUBSECTION_TITLE}>Personal records</h2>
           {isUnavailable ? (
-            <p className="text-sm text-muted-foreground md:text-base">
+            <p className={DESCRIPTION_TEXT}>
               WCA results for this ID aren&apos;t available yet.
             </p>
           ) : (

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
 import { mediaUrl } from "@/config/media";
+import { DESCRIPTION_TEXT, SUBSECTION_TITLE } from "@/lib/typography";
 
 const EVENT_DETAILS = [
   { label: "Organizers", value: "Akshay Siva, Cubing Kerala, and Smijo P. Abraham" },
@@ -39,13 +39,19 @@ export function HighlightVideoSection() {
   }, []);
 
   return (
-    <section className={NAVBAR_CONTAINER_CLASS}>
-      <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-center lg:justify-center lg:gap-16">
-        {/* The source clip is portrait (720x1280), not landscape — forcing
-            `aspect-video` (16:9) letterboxed it and left the controls bar and
-            hover interaction spanning the full empty-letterbox width instead
-            of just the visible frame. Sizing by height + `aspect-[9/16]`
-            instead makes the element's own box match the video exactly. */}
+    // No container of its own — index.astro places it in a two-column row
+    // with AchievementBanner (side by side on large screens): media on top,
+    // description below. Media height matches AchievementBanner's photo.
+    <section>
+      {/* Fixed-width block (same as AchievementBanner), centered in its
+          column; the video fills its width and the left-aligned text lines
+          up under it. */}
+      <div className="mx-auto flex w-full max-w-[24.7rem] flex-col gap-6">
+        {/* The source clip is portrait (720x1280). It's shown in the same
+            ~3:4 frame as AchievementBanner's photo (1110x1440) so the two
+            match side by side, with object-cover filling the frame — a little
+            of the clip's top and bottom is cropped, but there's no
+            letterboxing around the native controls. */}
         <video
           ref={videoRef}
           src={mediaUrl("videos/hilite_comp.mp4")}
@@ -54,13 +60,13 @@ export function HighlightVideoSection() {
           playsInline
           controls
           preload="metadata"
-          className="aspect-[9/16] h-[26.25rem] shrink-0 rounded-2xl sm:h-[32.5rem] lg:h-[37.5rem]"
+          className="aspect-[37/48] w-full rounded-2xl bg-black object-cover"
         />
 
-        <div className="flex max-w-md w-full flex-col gap-4 self-start text-left lg:self-auto">
+        <div className="flex w-full flex-col gap-4 text-left">
           <div className="flex flex-col gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight">HiLITE Cube Open 2026</h2>
-            <p className="text-muted-foreground">
+            <h2 className={SUBSECTION_TITLE}>HiLITE Cube Open 2026</h2>
+            <p className={DESCRIPTION_TEXT}>
               A speedcubing competition held September 12–13, 2026 at the HiLITE Mall Atrium in Thrissur, Kerala.
             </p>
           </div>

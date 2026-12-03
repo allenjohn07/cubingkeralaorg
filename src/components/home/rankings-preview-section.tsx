@@ -5,6 +5,7 @@ import { sortMembersByResult } from "@/utils/wca-sorting";
 import { buildMemberResults } from "@/components/rankings/rankings-page";
 import { FilterComponent } from "@/components/rankings/filter";
 import { RankingsTable } from "@/components/rankings/rankings-table";
+import { SUBSECTION_TITLE, TEXT_LINK } from "@/lib/typography";
 
 const PREVIEW_ROW_COUNT = 5;
 
@@ -42,7 +43,7 @@ export function RankingsPreviewSection({
   return (
     <section>
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-sm font-medium">Rankings</h2>
+        <h2 className={SUBSECTION_TITLE}>Rankings</h2>
         <FilterComponent
           onFilterChange={setFilter}
           triggerClassName="h-7 text-xs"
@@ -64,7 +65,7 @@ export function RankingsPreviewSection({
       </div>
 
       <p className="mt-3 text-sm">
-        <a href="/rankings" className="text-primary hover:underline">
+        <a href="/rankings" className={TEXT_LINK}>
           View full rankings →
         </a>
       </p>

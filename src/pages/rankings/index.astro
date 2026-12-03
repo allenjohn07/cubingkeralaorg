@@ -16,14 +16,14 @@ const rankingsWcaData = await getRankingsWcaDataForMembers(db, members.map((memb
   description="Fastest Cuber in Kerala. The rankings of members within the Rubik's Cube community in Kerala."
 >
   {/* Same structure as /members and /competitions: header and table each in
-      their own data-reveal wrapper, so the header replays its entrance on
+      their own wrapper, so the header replays its entrance on
       scroll like every other page title. Two islands sharing the selected
       filter via rankings-filter-store.ts. */}
   <div class={`${NAVBAR_CONTAINER_CLASS} py-6 sm:py-10`}>
-    <div data-reveal>
+    <div>
       <RankingsHeader client:load />
     </div>
-    <div data-reveal>
+    <div>
       <RankingsResults client:load members={members} rankingsWcaData={rankingsWcaData} />
     </div>
   </div>

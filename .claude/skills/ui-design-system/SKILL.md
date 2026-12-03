@@ -20,6 +20,20 @@ for `astro-island`/`component-export` if unsure.
 
 ## Layout primitives
 
+- **Headings use the shared styles in `src/lib/typography.ts`:** `PAGE_TITLE`
+  (every `<h1>`, including the landing hero), `SECTION_TITLE` (major page
+  sections), `SUBSECTION_TITLE` (panels/blocks inside a section). Never
+  hand-write heading sizes.
+- **Hovers are neutral:** `--accent` is a grey, not green — hovering a button,
+  dropdown trigger or menu item gives a grey lift, and bordered controls also
+  brighten their border slightly (`hover:border-foreground/15`). Brand green is only
+  `--primary`.
+- **Descriptions use `DESCRIPTION_TEXT`** (`src/lib/typography.ts`,
+  `text-base text-muted-foreground`) — every muted paragraph under a heading
+  (hero, section intros, page subtitles) shares it, so they're all one size.
+  Don't hand-write `text-sm md:text-base` / `sm:text-lg` variants.
+- **Navbar:** logo left; links, theme toggle and Login grouped on the right.
+
 - **Desktop scale-up / use rem, not px:** `html`'s font-size in `global.css` grows
   fluidly from 100% (≤1024px windows) to 115% (≥1440px), and everything sized in
   rem follows. Write layout sizes (widths, column widths, heights, arbitrary text
@@ -136,30 +150,25 @@ On mobile this stacks (media first, centered); at `lg:` it goes side-by-side.
 ## Motion
 
 - Anything scroll-adjacent should be pure CSS (transforms/keyframes), not JS scroll
-  listeners — the hero photo marquee is a pure-CSS infinite-scroll (duplicated content,
-  `translateX` keyframe, `animation-direction: reverse` for the second row,
-  `mask-image` edge fade) specifically because earlier JS-driven scroll interceptors
-  caused real scroll-capture/jank bugs. Respect `prefers-reduced-motion`.
+  listeners — earlier JS-driven scroll interceptors caused real scroll-capture/jank
+  bugs. The landing page's `PhotoWall` (`components/home/photo-wall.tsx`) is the
+  pattern: columns of photos drifting vertically via a `translateY(-50%)` keyframe
+  over duplicated content, alternating `animation-direction`, a top/bottom
+  `mask-image` fade, no hover pause. Each column's loop copy must be taller than
+  the frame or the loop shows a gap (short columns repeat photos to guarantee it). Respect `prefers-reduced-motion`.
 - Framer Motion is installed but not currently used anywhere in the UI — don't add it
   speculatively; CSS has covered every case so far.
-- **Section entrance animations:** add `data-reveal` to a section's wrapper and
-  it eases in (fade + 16px slide + 0.98→1 scale) every time it scrolls into
-  view, from the side it enters on — rising while scrolling down, settling down
-  from above while scrolling up. It's re-armed only once fully off-screen, so
-  the reset is never visible. Blocks entering together stagger by 80ms
-  (`data-reveal-delay="ms"` adds a base delay). Script is inline in `Layout.astro`'s `<head>`, CSS under
-  "Section reveal" in `global.css`. Put `data-reveal` only on Astro-rendered
-  markup (wrap a hydrated island in a `<div data-reveal>`), never inside a
-  React island. Above-the-fold hero content uses pure-CSS
-  `motion-safe:animate-fade-up` / `animate-rise-in` instead, so the largest paint
-  never waits on JavaScript.
-- The site-wide cursor-reveal background is `DotField`
-  (`src/components/layout/dot-field.astro`, rendered once in `Layout.astro`).
-  Any pointer-reactive effect should follow its pattern: plain Canvas 2D in a bundled
-  `<script>` (no React island), invisible at rest, tiny `--muted-foreground` dots
-  with a faint `--primary` tint nearest the cursor, a rAF loop that only runs while something is animating and stops when
-  idle, init/teardown on `astro:page-load`/`astro:before-swap`, and fully off
-  under reduced motion.
+- **No decorative animations.** No scroll-reveal, no entrance fades/rises, no
+  popup open/close motion (Dialog/Sheet/DropdownMenu/Tooltip appear instantly; the
+  `tw-animate-css` package was removed). Plain hover color transitions, loading
+  spinners (`animate-spin`) and the page-loading bar are fine. The landing page's
+  photo-wall drift is the one deliberate exception. Don't reintroduce entrance
+  animations — `e2e/theme.spec.ts` fails if anything in `<main>` outside the
+  photo wall is animated.
+- The site-wide background is `DotGrid` (`src/components/layout/dot-grid.astro`,
+  rendered once in `Layout.astro`): a static, fixed CSS grid of tiny dots
+  (`.dot-grid` in `global.css`, 12px pitch, ~1px dots in `--foreground` at low
+  opacity). No canvas, script or animation — keep it that way; it's texture.
 
 ## Mock data
 

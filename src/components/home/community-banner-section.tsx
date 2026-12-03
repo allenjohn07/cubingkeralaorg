@@ -1,12 +1,8 @@
-import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
-
-// Capped at the site's usual max width (same container the navbar and
-// footer use), not edge-to-edge — that container is the site's actual
-// width ceiling, the narrow max-w-160 column is only for the hero and
-// preview sections above it.
+// No container of its own — index.astro places it inside a LandingSection,
+// which already sits in the site's usual max-width container.
 export function CommunityBannerSection() {
   return (
-    <section className={`${NAVBAR_CONTAINER_CLASS}`}>
+    <section>
       <div className="rounded-xl border border-border">
         <img
           src="/community-banner.webp"

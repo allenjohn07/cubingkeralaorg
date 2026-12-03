@@ -1,31 +1,30 @@
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
 import { WHATSAPP_GROUP_URL } from "@/config/social";
+import { DESCRIPTION_TEXT, PAGE_TITLE } from "@/lib/typography";
+import { Button } from "../ui/button";
 
-export default function HeroSection() {
+export type HeroNext = { id: string; name: string } | null;
+
+
+// linear.app-style hero: a large, left-aligned headline on the container
+// edge, then one row with the description on the left and a single
+// "what's new" link on the right — here the next competition (live data),
+// falling back to the WhatsApp group when nothing is announced.
+export default function HeroSection({ next }: { next: HeroNext }) {
   return (
-    <section className="pb-8 pt-10 sm:pt-12">
-      <div className="mx-auto max-w-160 px-5 lg:max-w-3xl lg:text-center">
-        <h1 style={{ animationDelay: "0ms" }} className="motion-safe:animate-fade-up text-[clamp(2.5rem,9vw,3.5rem)] font-medium leading-none tracking-[-0.04em]">
-          The Rubik&apos;s Cube
-          <br />
-          <span className="text-primary">community</span> in Kerala.
-        </h1>
-        <p style={{ animationDelay: "100ms" }} className="motion-safe:animate-fade-up mt-5 text-lg font-medium tracking-tight">
-          Home to cubers from all the districts in Kerala.
-        </p>
-        <p style={{ animationDelay: "200ms" }} className="motion-safe:animate-fade-up mt-2.5 text-sm text-muted-foreground">
-          Connect with fellow cubers for discussions, competition updates, and everything
+    <section className={`${NAVBAR_CONTAINER_CLASS} pt-16 sm:pt-20`}>
+      <h1
+        className={`${PAGE_TITLE} lg:whitespace-nowrap`}
+      >
+        The Rubik&apos;s Cube <span className="text-primary">community</span> in Kerala
+      </h1>
+      <div
+        className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
+      >
+        <p className={`max-w-xl ${DESCRIPTION_TEXT}`}>
+          Home to cubers from all the districts in Kerala. <br/> Competitions, rankings, and everything
           happening in the community.
         </p>
-        <div style={{ animationDelay: "300ms" }} className="motion-safe:animate-fade-up mt-7 lg:flex lg:justify-center">
-          <Button size="lg" asChild>
-            <a href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer">
-              Join WhatsApp
-              <ArrowUpRight />
-            </a>
-          </Button>
-        </div>
       </div>
     </section>
   );

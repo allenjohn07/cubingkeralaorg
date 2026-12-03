@@ -1,4 +1,5 @@
 ---
+import { DESCRIPTION_TEXT, PAGE_TITLE, SECTION_TITLE } from "@/lib/typography";
 import Layout from "@/layouts/Layout.astro";
 import VideoCard from "@/components/learn/VideoCard.astro";
 import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
@@ -93,17 +94,17 @@ const sections = [
   description="Rubik's Cube Classes in Kerala. Learn the basics of Rubik's Cube and become a Cubing Legend."
 >
   <div class={`${NAVBAR_CONTAINER_CLASS} py-6 sm:py-10`}>
-    <div data-reveal class="mb-6 flex flex-col gap-2 sm:mb-10">
-      <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Learn</h1>
-      <p class="text-sm text-muted-foreground md:text-base">
+    <div class="mb-6 flex flex-col gap-2 sm:mb-10">
+      <h1 class={PAGE_TITLE}>Learn</h1>
+      <p class={DESCRIPTION_TEXT}>
         Beginner through advanced videos for solving and getting faster.
       </p>
     </div>
 
     <div class="flex flex-col gap-10 sm:gap-16">
       {sections.map((section) => (
-        <section data-reveal class="flex flex-col gap-8">
-          <h2 class="text-2xl font-semibold tracking-tight md:text-3xl">{section.title}</h2>
+        <section class="flex flex-col gap-8">
+          <h2 class={SECTION_TITLE}>{section.title}</h2>
 
           {section.videoBlocks.map((block) => (
             <div class="flex flex-col gap-4">

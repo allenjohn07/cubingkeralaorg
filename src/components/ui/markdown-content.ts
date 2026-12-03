@@ -7,7 +7,7 @@
 export const MARKDOWN_CONTENT_CLASS =
   "max-w-full break-words text-muted-foreground md:text-base " +
   "[&_p]:mb-3 [&_p:last-child]:mb-0 " +
-  "[&_a]:text-primary [&_a]:hover:underline [&_a]:break-all " +
+  "[&_a]:text-primary [&_a]:underline-offset-4 [&_a]:hover:underline [&_a]:break-all " +
   "[&_strong]:font-semibold [&_strong]:text-foreground " +
   "[&_h1]:mb-2 [&_h1]:mt-4 [&_h1]:text-xl [&_h1]:font-semibold [&_h1]:text-foreground [&_h1]:first:mt-0 " +
   "[&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-foreground [&_h2]:first:mt-0 " +

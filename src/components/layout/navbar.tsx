@@ -61,15 +61,18 @@ export const Navbar = ({
   }, [isDesktopNav, isMenuOpen]);
 
   return (
-    <div className="relative sticky top-0 z-[10000] bg-background text-foreground">
-      {/* Logo/login edges follow the same wide container as the footer (and
-          every other page) — the hero's narrower 640px column only governs
-          where the nav *links* sit, not the bar's own outer edges. */}
+    <div className="relative sticky top-0 z-[10000] border-b border-border/50 bg-background text-foreground">
+      {/* Logo on the left; links, theme toggle and Login grouped on the
+          right — all on the same wide container as the footer. */}
       <div className={NAVBAR_CONTAINER_CLASS}>
         <div className="flex h-16 w-full items-center">
           <LogoLink onClick={closeMenu} />
 
           <div className="ml-auto flex items-center gap-3">
+            <nav className={cn("mr-3 hidden items-center lg:flex", NAVBAR_LINKS_GAP_CLASS)}>
+              <NavLinks isAdmin={isAdmin} currentPath={currentPath} />
+            </nav>
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -127,29 +130,7 @@ export const Navbar = ({
         </div>
       </div>
 
-      {/* Centered across the full bar width (not tied to the hero's own
-          column) so it balances against the now wide-centered hero title
-          below it. Positioned absolutely so it overlays the row above
-          without affecting the logo/login flex layout — but that means its
-          own bounding box now spans edge to edge too, which would silently
-          block clicks on the logo/login/hamburger underneath it.
-          pointer-events-none here + pointer-events-auto back on each link
-          (NAVBAR_LINK_CLASS) keeps only the visible link text clickable. */}
-      <nav
-        className={cn(
-          "pointer-events-none absolute inset-x-0 top-0 hidden h-16 items-center justify-center lg:flex",
-          NAVBAR_LINKS_GAP_CLASS,
-        )}
-      >
-        <NavLinks isAdmin={isAdmin} currentPath={currentPath} />
-      </nav>
 
-      {/* Soft fade under the sticky header, spanning the full bar (not just
-          the row above) so it reaches edge to edge like the reference. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-full h-8 bg-gradient-to-b from-background to-transparent"
-      />
 
       {hasOpenedMenu && (
         <MobileMenu

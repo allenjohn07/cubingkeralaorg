@@ -18,6 +18,7 @@ import {
   DATA_GRID_TABLE,
   DATA_GRID_WRAP,
 } from "@/components/ui/data-grid";
+import { SUBSECTION_TITLE } from "@/lib/typography";
 
 interface CompetitionResultsProps {
   results: CompetitionResultEntry[];
@@ -38,13 +39,13 @@ export function CompetitionResults({ results }: CompetitionResultsProps) {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Results</h2>
+      <h2 className={SUBSECTION_TITLE}>Results</h2>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
         {eventIds.map((eventId) => (
           <div key={eventId} className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <EventIcon eventId={eventId} />
-              <h3 className="text-lg font-semibold tracking-tight">{getEventName(eventId)}</h3>
+              <h3 className={SUBSECTION_TITLE}>{getEventName(eventId)}</h3>
             </div>
             <div className={DATA_GRID_WRAP}>
               <Table className={DATA_GRID_TABLE}>

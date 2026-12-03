@@ -6,6 +6,7 @@ import { getEventName } from "@/utils/event-names";
 import { RankingsTable } from "./rankings-table";
 import type { RankingsComponentProps } from "@/types/ranking";
 import { DEFAULT_RANKINGS_FILTER, setRankingsFilter, useRankingsFilter } from "./rankings-filter-store";
+import { DESCRIPTION_TEXT, PAGE_TITLE } from "@/lib/typography";
 
 export const buildMemberResults = (
   rankingsWcaData: RankingsComponentProps["rankingsWcaData"],
@@ -78,11 +79,10 @@ export const buildMemberResults = (
   });
 };
 
-// The /rankings page is two islands, not one, so the .astro page can give
-// the header and the table their own `data-reveal` wrappers (like /members
-// and /competitions) — one wrapper around both was taller than the screen,
-// so it never left the viewport and never replayed its entrance. The
-// selected filter is shared through rankings-filter-store.ts.
+// The /rankings page is two islands, not one, so the .astro page can lay
+// out the header and the table separately (like /members and
+// /competitions). The selected filter is shared through
+// rankings-filter-store.ts.
 
 /** Title, "Showing results for…" line and the event/round menus. */
 export function RankingsHeader() {
@@ -96,10 +96,10 @@ export function RankingsHeader() {
   return (
     <div className="mb-4 flex flex-col items-start gap-4 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
+        <h1 className={PAGE_TITLE}>
           Rankings
         </h1>
-        <p className="text-sm text-muted-foreground md:text-base lg:whitespace-nowrap">
+        <p className={`lg:whitespace-nowrap ${DESCRIPTION_TEXT}`}>
           Showing results for {getEventName(filter.event)} {filter.round}
         </p>
       </div>

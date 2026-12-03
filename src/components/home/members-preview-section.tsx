@@ -1,6 +1,7 @@
 import { MembersTable } from "@/components/members/members-table";
 import type { MemberWcaSummary, RequestInfo } from "@/types/member";
 import { DATA_GRID_WRAP } from "@/components/ui/data-grid";
+import { DESCRIPTION_TEXT, SUBSECTION_TITLE, TEXT_LINK } from "@/lib/typography";
 
 // Curated preview, not the full team list (see /members for that): every
 // co-founder, then these specific organisers, in this order.
@@ -29,8 +30,8 @@ export function MembersPreviewSection({
 
   return (
     <section>
-      <h2 className="mb-1.5 text-sm font-medium">The people</h2>
-      <p className="mb-4 text-muted-foreground">Organisers and co-founders who keep it running.</p>
+      <h2 className={`mb-1.5 ${SUBSECTION_TITLE}`}>The people</h2>
+      <p className={`mb-4 ${DESCRIPTION_TEXT}`}>Organisers and co-founders who keep it running.</p>
 
       <div className="relative">
         <div className={DATA_GRID_WRAP}>
@@ -43,7 +44,7 @@ export function MembersPreviewSection({
       </div>
 
       <p className="mt-3 text-sm">
-        <a href="/members" className="text-primary hover:underline">
+        <a href="/members" className={TEXT_LINK}>
           View all {members.length} members →
         </a>
       </p>

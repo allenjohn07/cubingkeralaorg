@@ -88,8 +88,9 @@ export const Footer = ({
   isLoggedIn?: boolean;
   initialProfile?: UserProfile | null;
 }) => {
+  // No background of its own, so the site-wide dot grid shows through.
   return (
-    <footer className="bg-background">
+    <footer>
       <div className={NAVBAR_CONTAINER_CLASS}>
         <div className={cn("flex flex-col gap-6 pb-8", topPaddingClassName)}>
           <div className="flex items-center justify-between gap-3">

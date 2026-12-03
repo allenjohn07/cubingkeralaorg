@@ -12,6 +12,7 @@ import {
 import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
 import { MARKDOWN_CONTENT_CLASS } from "@/components/ui/markdown-content";
 import type { Competition, CompetitionDetail as CompetitionDetailData, CompetitionResultEntry } from "@/types/competition";
+import { DESCRIPTION_TEXT, PAGE_TITLE, SUBSECTION_TITLE, TEXT_LINK } from "@/lib/typography";
 
 interface CompetitionDetailProps {
   competition: Competition;
@@ -33,8 +34,8 @@ export function CompetitionDetail({ competition, detail, results }: CompetitionD
     <div className={`py-6 sm:py-10 ${NAVBAR_CONTAINER_CLASS}`}>
       <div className="flex flex-col gap-10 sm:gap-14">
         <div className="flex flex-col gap-3">
-          <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">{competition.name}</h1>
-          <p className="text-sm text-muted-foreground md:text-base">
+          <h1 className={PAGE_TITLE}>{competition.name}</h1>
+          <p className={DESCRIPTION_TEXT}>
             {formatCompetitionDateRange(competition.start_date, competition.end_date)} · {competition.city}
           </p>
         </div>
@@ -42,7 +43,7 @@ export function CompetitionDetail({ competition, detail, results }: CompetitionD
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className={`flex flex-col gap-8 ${hasInformation ? "" : "lg:col-span-2"}`}>
             <div className="flex flex-col gap-3">
-              <h2 className="text-lg font-semibold tracking-tight">Event details</h2>
+              <h2 className={SUBSECTION_TITLE}>Event details</h2>
 
               <div className="flex flex-col">
                 <DetailRow label="Location" divider={false}>
@@ -53,7 +54,7 @@ export function CompetitionDetail({ competition, detail, results }: CompetitionD
                     href={`https://www.google.com/maps/search/?api=1&query=${detail.coordinates[0]},${detail.coordinates[1]}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                    className={`mt-1 inline-flex items-center gap-1 text-sm ${TEXT_LINK}`}
                   >
                     Google Maps
                     <ArrowUpRight className="size-3.5" />
@@ -75,7 +76,7 @@ export function CompetitionDetail({ competition, detail, results }: CompetitionD
             </div>
 
             <div className="flex flex-col gap-3">
-              <h2 className="text-lg font-semibold tracking-tight">Registration</h2>
+              <h2 className={SUBSECTION_TITLE}>Registration</h2>
 
               <div className="flex flex-col">
                 <DetailRow label="Opens" divider={false}>
@@ -137,7 +138,7 @@ export function CompetitionDetail({ competition, detail, results }: CompetitionD
 
           {hasInformation && (
             <div className="flex min-w-0 flex-col gap-3">
-              <h2 className="text-lg font-semibold tracking-tight">Information</h2>
+              <h2 className={SUBSECTION_TITLE}>Information</h2>
               <div dangerouslySetInnerHTML={{ __html: detail.informationHtml }} className={MARKDOWN_CONTENT_CLASS} />
             </div>
           )}

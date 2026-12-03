@@ -1,4 +1,5 @@
 ---
+import { DESCRIPTION_TEXT, PAGE_TITLE } from "@/lib/typography";
 import Layout from "@/layouts/Layout.astro";
 import MembersList from "@/components/members/members-list";
 import { JoinButton } from "@/components/members/join-button";
@@ -21,16 +22,16 @@ const isMember = !!session && members.some((member) => member.wcaid === session.
 
 <Layout title="Members | Cubing Kerala" description="Members of Rubik's Cube community in Kerala">
   <div class={`${NAVBAR_CONTAINER_CLASS} py-6 sm:py-10`}>
-    <div data-reveal class="mb-4 flex flex-col items-start gap-4 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mb-4 flex flex-col items-start gap-4 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex flex-col gap-2">
-        <h1 class="text-4xl font-semibold tracking-tight md:text-5xl">Members</h1>
-        <p class="text-sm text-muted-foreground md:text-base">
+        <h1 class={PAGE_TITLE}>Members</h1>
+        <p class={DESCRIPTION_TEXT}>
           Find cubers by name or WCA ID, and see who competes from Kerala.
         </p>
       </div>
       <JoinButton client:load isLoggedIn={isLoggedIn} isMember={isMember} />
     </div>
-    <div data-reveal>
+    <div>
       <MembersList client:load members={members} wcaSummaries={wcaSummaries} />
     </div>
   </div>

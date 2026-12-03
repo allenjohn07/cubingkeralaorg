@@ -21,6 +21,7 @@ import {
   DATA_GRID_TABLE,
   DATA_GRID_WRAP,
 } from "@/components/ui/data-grid";
+import { SUBSECTION_TITLE } from "@/lib/typography";
 
 interface RequestsAdminPageProps {
   initialRequests: RequestInfo[];
@@ -156,7 +157,7 @@ export function RequestsAdminPage({ initialRequests, initialMembers }: RequestsA
   return (
     <div className="flex flex-col gap-12">
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold tracking-tight">Pending requests</h2>
+        <h2 className={SUBSECTION_TITLE}>Pending requests</h2>
         <div className={DATA_GRID_WRAP}>
           <Table className={DATA_GRID_TABLE}>
             <TableHeader className="[&_tr]:border-0">
@@ -227,7 +228,7 @@ export function RequestsAdminPage({ initialRequests, initialMembers }: RequestsA
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <h2 className="text-lg font-semibold tracking-tight">Members</h2>
+          <h2 className={SUBSECTION_TITLE}>Members</h2>
           <AddMemberForm onAdded={() => window.location.reload()} />
         </div>
         <div className={DATA_GRID_WRAP}>

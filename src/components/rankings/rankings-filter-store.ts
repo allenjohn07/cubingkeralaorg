@@ -3,8 +3,8 @@ import type { FilterState } from "@/types/ranking";
 
 // The /rankings page's selected event/round, shared between its two islands
 // (RankingsHeader — title + filter menus — and RankingsResults — the table).
-// They're separate islands so each can sit in its own `data-reveal` wrapper
-// in the .astro page, like /members and /competitions; Astro islands on one
+// They're separate islands so the .astro page lays them out like /members
+// and /competitions (header, then table); Astro islands on one
 // page share module instances, so this module-level store is the one source
 // of truth for both. Server render uses the default for both, so they agree.
 

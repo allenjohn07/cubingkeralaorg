@@ -1,6 +1,5 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "@fontsource-variable/rubik";
+@import "@fontsource-variable/inter";
 @import "@fontsource/geist-mono/400.css";
 /* sonner injects its CSS into <head> via a runtime <style> tag at import
    time; <ClientRouter /> drops that tag on the first soft navigation, leaving
@@ -40,6 +39,8 @@ html {
 body {
   overflow-x: hidden;
   min-height: 100dvh;
+  /* Slightly tightened body text (Notion-style). */
+  letter-spacing: -0.011em;
 }
 
 body::-webkit-scrollbar {
@@ -56,41 +57,50 @@ body::-webkit-scrollbar {
     display: none;
   }
 
-  /* Hero photo marquee: continuous CSS-only motion, never user-scrollable —
-     content is duplicated once in the component so translateX(-50%) lands
-     exactly where the copy repeats, making the loop seamless. */
-  .marquee-track {
-    animation: marquee-scroll linear infinite;
+  /* Landing photo wall (components/home/photo-wall.tsx): columns of photos
+     drifting vertically, alternating direction, inside a frame that fades
+     out at the top and bottom. Content is duplicated in the component, so
+     translateY(-50%) lands exactly on the second copy — a seamless loop. */
+  .photo-wall {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
   }
 
-  .marquee-track-reverse {
+  .photo-wall-column {
+    animation: photo-wall-drift linear infinite;
+  }
+
+  .photo-wall-column-reverse {
     animation-direction: reverse;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .marquee-track {
+    .photo-wall-column {
       animation: none;
     }
   }
-
-  /* Fades the row's edges to transparent instead of a hard clip. */
-  .marquee-fade {
-    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  }
 }
 
-@keyframes marquee-scroll {
+@keyframes photo-wall-drift {
   from {
-    transform: translateX(0);
+    transform: translateY(0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateY(-50%);
   }
 }
 
 ul {
   list-style-type: square;
+}
+
+/* Site-wide background dots (components/layout/dot-grid.astro): a 12px
+   grid of ~1px dots in the text color at low opacity, so they adapt to the
+   theme. Barely there on purpose — texture, not decoration. */
+.dot-grid {
+  background-image: radial-gradient(circle, hsl(var(--foreground) / 0.13) 0.6px, transparent 0.9px);
+  background-size: 12px 12px;
+  background-position: center;
 }
 
 /* Off-white light palette (default) + an opt-in dark palette toggled via a
@@ -110,8 +120,9 @@ ul {
     --secondary-foreground: 20 10% 12%;
     --muted: 40 14% 93%;
     --muted-foreground: 30 6% 45%;
-    --accent: 150 30% 93%;
-    --accent-foreground: 154 55% 22%;
+    /* Hover surface: neutral, not green (brand green stays on --primary). */
+    --accent: 40 10% 94%;
+    --accent-foreground: 20 10% 12%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --border: 40 12% 88%;
@@ -123,9 +134,11 @@ ul {
   .dark {
     --background: 0 0% 7%;
     --foreground: 40 20% 95%;
-    --card: 20 10% 11%;
+    /* Raised surfaces (cards, dropdowns, tooltips, dialogs): neutral, one
+       step above the #111 page — no warm tint. */
+    --card: 0 0% 9%;
     --card-foreground: 40 20% 95%;
-    --popover: 20 10% 11%;
+    --popover: 0 0% 9%;
     --popover-foreground: 40 20% 95%;
     --primary: 154 50% 48%;
     --primary-foreground: 20 12% 7%;
@@ -133,53 +146,19 @@ ul {
     --secondary-foreground: 40 20% 95%;
     --muted: 20 10% 15%;
     --muted-foreground: 30 8% 65%;
-    --accent: 154 30% 16%;
-    --accent-foreground: 154 50% 70%;
+    --accent: 0 0% 13%;
+    --accent-foreground: 40 20% 95%;
     --destructive: 0 65% 55%;
     --destructive-foreground: 0 0% 100%;
     --border: 20 10% 20%;
     --input: 20 10% 20%;
     --ring: 154 50% 48%;
   }
-
-  @keyframes fade-in {
-    0% {
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* Same motion as the data-reveal section reveal (below), for
-     above-the-fold content that should animate on load without waiting
-     for any JavaScript. */
-  @keyframes rise-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
 }
 
 /* Tailwind v4 has no tailwind.config.ts — theme tokens are declared here and
    Tailwind generates the matching utilities (border-border, bg-background,
-   animate-fade-in, ...) from these --color-*, --radius-*, --animate-* names.
+   ...) from these --color-*, --radius-* names.
    `inline` means "resolve var() at build time". */
 @theme inline {
   --color-border: hsl(var(--border));
@@ -206,12 +185,15 @@ ul {
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
-  --font-sans: "Rubik Variable", ui-sans-serif, system-ui;
+  /* Inter — the typeface notion.com is built on ("NotionInter" is their
+     build of it); self-hosted so it looks the same on every device. */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* A bit tighter than Tailwind's defaults (-0.025em / -0.05em) for
+     headings using tracking-tight / tracking-tighter. */
+  --tracking-tight: -0.03em;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
-  --animate-fade-in: fade-in 2s ease-out forwards;
-  --animate-fade-up: fade-up 0.6s ease-out both;
-  --animate-rise-in: rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   /* v3's `container` plugin option (center: true, 2xl: 1400px) has no direct
      v4 equivalent config; apply `mx-auto max-w-[1400px] px-4` (or similar)
@@ -228,39 +210,13 @@ ul {
   }
 }
 
-/* Section reveal: any element marked `data-reveal` eases in (fade + slight
-   slide + scale-up) every time it enters the viewport — rising from below
-   while scrolling down, settling down from above while scrolling back up
-   (`data-reveal-from="top"`). See the reveal script in Layout.astro, which
-   sets `reveal-ready` on <html> (only when motion is allowed and
-   IntersectionObserver exists, so without it content is simply visible),
-   `data-revealed` on each element as it appears, and re-arms it only once
-   it's fully off-screen, so the reset itself is never seen.
-   Transform/opacity only, so it never causes layout shift; once revealed
-   the transform is back to `none`, so it can't affect sticky/fixed
-   descendants. Only put `data-reveal` on markup rendered by Astro (or a
-   non-hydrated component) — never on an element a hydrated React island
-   owns, which could re-render and fight the attribute. */
-html.reveal-ready [data-reveal] {
-  transition:
-    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-html.reveal-ready [data-reveal]:not([data-revealed]) {
-  opacity: 0;
-  transform: translateY(16px) scale(0.98);
-}
-html.reveal-ready [data-reveal][data-reveal-from="top"]:not([data-revealed]) {
-  transform: translateY(-16px) scale(0.98);
-}
-
 /* Theme switch: useTheme adds `theme-switching` to <html> for the one frame
    the `dark` class flips, so every color changes in the same instant.
    Without it, anything with `transition-colors` (search inputs, the
    rankings selectors, buttons, table rows…) faded over 150ms while the
    page around it snapped instantly — a visible flicker. Reveal wrappers
    are left alone so a section mid-entrance doesn't jump. */
-html.theme-switching *:not([data-reveal]),
+html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
   transition: none !important;

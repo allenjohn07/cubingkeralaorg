@@ -1,5 +1,8 @@
 import { NAV_LINKS } from "@/config/navigation";
 import { NavLink } from "./nav-link";
+import { NAVBAR_LINK_CLASS } from "./layout";
+import { WHATSAPP_GROUP_URL } from "@/config/social";
+import { cn } from "@/lib/utils";
 
 interface NavLinksProps {
   isAdmin?: boolean;
@@ -33,6 +36,16 @@ export function NavLinks({ isAdmin = false, onClose, className = "", currentPath
           isActive={currentPath === "/requests"}
         />
       )}
+      {/* External: the community WhatsApp group, in a new tab. */}
+      <a
+        href={WHATSAPP_GROUP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onClose}
+        className={cn(NAVBAR_LINK_CLASS, className)}
+      >
+        WhatsApp
+      </a>
     </>
   );
 }

@@ -15,7 +15,7 @@ export const MARKDOWN_CONTENT_CLASS =
   "[&_h4]:mb-2 [&_h4]:mt-3 [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-foreground [&_h4]:first:mt-0 " +
   "[&_h5]:mb-1 [&_h5]:mt-2 [&_h5]:text-sm [&_h5]:font-semibold [&_h5]:text-foreground " +
   "[&_h6]:mb-1 [&_h6]:mt-2 [&_h6]:text-sm [&_h6]:font-semibold [&_h6]:text-foreground " +
-  "[&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1 " +
+  "[&_ul]:mb-3 [&_ul]:list-[square] [&_ul]:pl-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1 " +
   "[&_blockquote]:mb-3 [&_blockquote]:border-l-2 [&_blockquote]:border-input [&_blockquote]:pl-4 [&_blockquote]:italic " +
   "[&_hr]:my-4 [&_hr]:border-input " +
   "[&_img]:my-3 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-md " +

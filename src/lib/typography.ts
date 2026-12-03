@@ -24,3 +24,8 @@ export const DESCRIPTION_TEXT = "text-base text-muted-foreground";
  *  Maps", links in competition info) — same color and underline offset.
  *  Button's `link` variant uses the same treatment. */
 export const TEXT_LINK = "text-primary underline-offset-4 hover:underline";
+
+/** Dropdown triggers styled as links (rankings event/round, admin role):
+ *  same colour, weight and hover underline as the link-style Buttons. */
+export const LINK_TRIGGER =
+  "inline-flex shrink-0 cursor-pointer items-center text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:underline";

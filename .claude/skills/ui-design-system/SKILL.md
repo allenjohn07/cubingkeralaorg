@@ -24,14 +24,28 @@ for `astro-island`/`component-export` if unsure.
   (every `<h1>`, including the landing hero), `SECTION_TITLE` (major page
   sections), `SUBSECTION_TITLE` (panels/blocks inside a section). Never
   hand-write heading sizes.
-- **Hovers are neutral:** `--accent` is a grey, not green — hovering a button,
+- **Action buttons are links:** Refresh, Join Cubing Kerala, "Register for this
+  competition" and "More details on the WCA" are `Button variant="link"
+  className="h-auto px-0"`; dropdown triggers (rankings event/round, admin role)
+  use `LINK_TRIGGER` from `src/lib/typography.ts` — same green text, weight and
+  hover underline. The hero stats pill is a rounded-full bordered pill.
+- **Buttons have no shadow:** every Button variant, dropdown trigger and the
+  hero stats pill are flat (border only). Don't add `shadow*` to button-like controls.
+- **Hovers are neutral:** `--accent` is a neutral grey — hovering a button,
   dropdown trigger or menu item gives a grey lift, and bordered controls also
-  brighten their border slightly (`hover:border-foreground/15`). Brand green is only
-  `--primary`.
+  brighten their border slightly (`hover:border-foreground/15`). The brand accent `--primary` is
+  a light fluorescent green (~#5cff52 in dark mode; a deeper vivid green
+  in light mode). Muted links and icons turn `text-primary` (green) on hover.
 - **Descriptions use `DESCRIPTION_TEXT`** (`src/lib/typography.ts`,
   `text-base text-muted-foreground`) — every muted paragraph under a heading
   (hero, section intros, page subtitles) shares it, so they're all one size.
   Don't hand-write `text-sm md:text-base` / `sm:text-lg` variants.
+- **Sticker icons:** `StickerIcon` (`src/components/ui/sticker-icon.tsx`) —
+  the pastel "cube community" set (cube, trophy, stopwatch, podium, people,
+  pin, calendar, medal, shuffle), each with its own color and tilt. Used next to
+  landing section labels (`LandingSection`'s `icon` prop), the hero (cube) and
+  small `size-6` stickers before matching sub-headings. Reuse these instead
+  of adding new icon styles; static, no hover animation.
 - **Navbar:** logo left; links, theme toggle and Login grouped on the right.
 
 - **Desktop scale-up / use rem, not px:** `html`'s font-size in `global.css` grows
@@ -162,9 +176,11 @@ On mobile this stacks (media first, centered); at `lg:` it goes side-by-side.
   popup open/close motion (Dialog/Sheet/DropdownMenu/Tooltip appear instantly; the
   `tw-animate-css` package was removed). Plain hover color transitions, loading
   spinners (`animate-spin`) and the page-loading bar are fine. The landing page's
-  photo-wall drift is the one deliberate exception. Don't reintroduce entrance
+  photo-wall drift and the hero's WCA event sticker cycle
+  (`EventStickerCycle`, stickers in `components/home/wca-event-stickers.ts`) are
+  the deliberate exceptions. Don't reintroduce entrance
   animations — `e2e/theme.spec.ts` fails if anything in `<main>` outside the
-  photo wall is animated.
+  photo wall and the sticker cycle is animated.
 - The site-wide background is `DotGrid` (`src/components/layout/dot-grid.astro`,
   rendered once in `Layout.astro`): a static, fixed CSS grid of tiny dots
   (`.dot-grid` in `global.css`, 12px pitch, ~1px dots in `--foreground` at low

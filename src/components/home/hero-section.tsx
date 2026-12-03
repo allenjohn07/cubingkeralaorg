@@ -1,6 +1,7 @@
 import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
 import { WHATSAPP_GROUP_URL } from "@/config/social";
 import { DESCRIPTION_TEXT, PAGE_TITLE } from "@/lib/typography";
+import { EventStickerCycle } from "./event-sticker-cycle";
 import { Button } from "../ui/button";
 
 export type HeroNext = { id: string; name: string } | null;
@@ -16,22 +17,28 @@ export default function HeroSection({ next, stats }: { next: HeroNext; stats: He
   return (
     <section className={`${NAVBAR_CONTAINER_CLASS} pt-20 sm:pt-28 lg:pt-32`}>
       {/* Small stats pill above the headline (where linear.app shows its
-          announcement pill) — live counts from the database. Styled like an
-          outline `sm` Button (e.g. the competitions Refresh button), minus
-          the hover, since it isn't clickable. */}
-      <p className="mb-6 inline-flex h-8 items-center gap-2 rounded-md border border-input bg-background px-3 text-xs font-medium text-muted-foreground shadow-sm">
-        <span>
-          <span className="text-foreground tabular-nums">{stats.memberCount}</span> members
-        </span>
-        <span aria-hidden className="text-muted-foreground/50">·</span>
-        <span>
-          <span className="text-foreground tabular-nums">{stats.competitionsHeld}</span> competitions held
-        </span>
-      </p>
+          announcement pill) — live counts from the database. A rounded pill with
+          a hairline border. */}
+      <div className="mb-6 flex items-center gap-3">
+        <p className="inline-flex h-8 items-center gap-2 rounded-full border border-input bg-background px-3 text-xs font-medium text-muted-foreground">
+          <span>
+            <span className="text-foreground tabular-nums">{stats.memberCount}</span> members
+          </span>
+          <span aria-hidden className="text-muted-foreground/50">·</span>
+          <span>
+            <span className="text-foreground tabular-nums">{stats.competitionsHeld}</span> competitions held
+          </span>
+        </p>
+      </div>
       <h1
         className={`${PAGE_TITLE} lg:whitespace-nowrap`}
       >
-        The Rubik&apos;s Cube <span className="text-primary">community</span> in Kerala
+        {/* WCA event stickers popping in one after another, before
+            "Rubik's" — sized in em so they scale with the headline;
+            decorative (the text reads the same). */}
+        The{" "}
+        <EventStickerCycle className="size-[1.1em] -translate-y-[0.06em] align-middle" />{" "}
+        <span className="text-primary">Rubik&apos;s Cube</span> community in Kerala
       </h1>
       <div
         className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"

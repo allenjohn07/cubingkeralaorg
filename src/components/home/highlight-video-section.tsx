@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { mediaUrl } from "@/config/media";
 import { DESCRIPTION_TEXT, SUBSECTION_TITLE } from "@/lib/typography";
+import { StickerIcon } from "@/components/ui/sticker-icon";
 
 const EVENT_DETAILS = [
   { label: "Organizers", value: "Akshay Siva, Cubing Kerala, and Smijo P. Abraham" },
@@ -65,7 +66,10 @@ export function HighlightVideoSection() {
 
         <div className="flex w-full flex-col gap-4 text-left">
           <div className="flex flex-col gap-2">
-            <h2 className={SUBSECTION_TITLE}>HiLITE Cube Open 2026</h2>
+            <div className="flex items-center gap-2.5">
+              <StickerIcon name="pin" className="size-6" />
+              <h2 className={SUBSECTION_TITLE}>HiLITE Cube Open 2026</h2>
+            </div>
             <p className={DESCRIPTION_TEXT}>
               A speedcubing competition held September 12–13, 2026 at the HiLITE Mall Atrium in Thrissur, Kerala.
             </p>

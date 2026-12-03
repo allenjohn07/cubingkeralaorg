@@ -111,7 +111,8 @@ export function CompetitionDetail({ competition, detail, results }: CompetitionD
               </div>
 
               {status === "Upcoming" && (
-                <Button asChild className="w-fit">
+                // Same link style as "More details on the World Cube Association".
+                <Button variant="link" className="h-auto w-fit px-0" asChild>
                   <a
                     href={`https://www.worldcubeassociation.org/competitions/${competition.id}/register`}
                     target="_blank"

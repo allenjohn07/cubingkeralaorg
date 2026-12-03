@@ -45,17 +45,26 @@ export const formatDateMono = (dateStr: string): string => {
   });
 };
 
+/** Kerala's timezone. Times are always shown in it (and labelled "IST") so
+ *  the server render (the Worker runs in UTC) and the browser's hydration
+ *  produce identical text — formatting in the runtime's local timezone gave
+ *  12:30 PM on the server vs 6:30 PM in an IST browser, a hydration error. */
+export const SITE_TIME_ZONE = "Asia/Kolkata";
+
 /**
- * Format a registration open/close ISO datetime for display, e.g. "Oct 5, 2026, 6:00 PM".
+ * Format a registration open/close ISO datetime for display in IST,
+ * e.g. "Oct 5, 2026, 6:00 PM IST".
  */
 export const formatRegistrationDate = (isoDateTime: string): string => {
-  return new Date(isoDateTime).toLocaleString("en-US", {
+  const formatted = new Date(isoDateTime).toLocaleString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    timeZone: SITE_TIME_ZONE,
   });
+  return `${formatted} IST`;
 };
 
 export const isRegistrationClosed = (registrationClose: string): boolean => {

@@ -54,14 +54,14 @@ test("rankings filter still drives both the subtitle and the table", async ({ pa
 });
 
 // The site has no decorative animations: no scroll-reveal, no entrance
-// fades, no popup open/close motion. (Loading spinners and the photo wall's
-// drift are the deliberate exceptions.)
+// fades, no popup open/close motion. (Loading spinners, the photo wall's
+// drift and the hero's WCA event sticker cycle are the deliberate exceptions.)
 test("pages have no entrance or scroll-reveal animations", async ({ page }) => {
   for (const path of ["/", "/members", "/rankings", "/competitions", "/learn"]) {
     await page.goto(path);
     const animated = await page.evaluate(() =>
       [...document.querySelectorAll("main *")]
-        .filter((el) => !el.closest(".photo-wall"))
+        .filter((el) => !el.closest(".photo-wall") && !el.closest(".event-sticker-cycle"))
         .filter((el) => getComputedStyle(el).animationName !== "none")
         .map((el) => `${el.tagName}.${String(el.className).slice(0, 60)}`),
     );

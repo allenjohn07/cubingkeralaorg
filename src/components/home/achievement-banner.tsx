@@ -1,5 +1,6 @@
 import { mediaImageUrl } from "@/config/media";
 import { DESCRIPTION_TEXT, SUBSECTION_TITLE } from "@/lib/typography";
+import { StickerIcon } from "@/components/ui/sticker-icon";
 
 const COMPETITION_DETAILS = [
   { label: "Competition", value: "Sanskara Cube Open 2025" },
@@ -33,7 +34,10 @@ export function AchievementBanner() {
           <p className="text-xs font-medium uppercase tracking-wide text-primary">
             Former National Record · 2025
           </p>
-          <h2 className={SUBSECTION_TITLE}>4.77 second solve in 3x3</h2>
+          <div className="flex items-center gap-2.5">
+            <StickerIcon name="stopwatch" className="size-6" />
+            <h2 className={SUBSECTION_TITLE}>4.77 second solve in 3x3</h2>
+          </div>
           <p className={DESCRIPTION_TEXT}>
             <a
               href="/members/2022DEEP01"

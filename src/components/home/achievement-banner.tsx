@@ -1,5 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { mediaImageUrl } from "@/config/media";
 import { DESCRIPTION_TEXT, SUBSECTION_TITLE } from "@/lib/typography";
 
@@ -56,17 +54,6 @@ export function AchievementBanner() {
             </div>
           ))}
         </dl>
-
-        <Button variant="link" className="h-auto w-fit px-0" asChild>
-          <a
-            href="https://www.worldcubeassociation.org/persons/2022DEEP01"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            2022DEEP01
-            <ArrowUpRight />
-          </a>
-        </Button>
       </div>
     </section>
   );

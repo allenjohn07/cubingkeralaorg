@@ -39,11 +39,12 @@ export function PhotoWall({ columns }: { columns: WallPhoto[][] }) {
   if (columns.every((column) => column.length === 0)) return null;
 
   return (
-    // flex-1: the wall grows to fill the rest of the first screen (index.astro
-    // wraps hero + wall in a viewport-height column), never shorter than 16rem.
-    <section className={`${NAVBAR_CONTAINER_CLASS} mt-10 flex flex-1 flex-col`}>
+    // Fixed height, deliberately taller than what's left of the first
+    // screen under the hero, so the wall runs past the fold (linear.app's
+    // product-shot effect).
+    <section className={`${NAVBAR_CONTAINER_CLASS} mt-12 sm:mt-16`}>
       <div
-        className="photo-wall grid min-h-[16rem] flex-1 grid-cols-3 grid-rows-[1fr] gap-2.5 overflow-hidden md:grid-cols-5"
+        className="photo-wall grid h-[28rem] grid-cols-3 grid-rows-[1fr] gap-2.5 overflow-hidden sm:h-[36rem] lg:h-[42rem] md:grid-cols-5"
       >
         {columns.map((photos, column) => {
           if (photos.length === 0) return null;

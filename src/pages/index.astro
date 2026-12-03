@@ -50,6 +50,8 @@ const wallColumns = toWallColumns(
 
 // Live data for the hero's "Next →" link.
 const next = upcoming[0];
+// Hero stats pill: live member count and non-cancelled past competitions.
+const competitionsHeld = allPast.filter((competition) => !competition.cancelled_at).length;
 ---
 
 <Layout
@@ -60,11 +62,14 @@ const next = upcoming[0];
       a "Next →" link, a photo wall of the community (where Linear shows its
       product screenshot), then sections (small
       label, big heading, content). */}
-  {/* Hero + photo wall fill exactly the first screen (viewport minus the
-      4rem navbar): the hero keeps its natural height and the wall grows to
-      take whatever is left, down to the bottom edge. */}
-  <div class="flex min-h-[calc(100svh-4rem)] flex-col pb-6">
-    <HeroSection next={next ? { id: next.id, name: next.name } : null} />
+  {/* linear.app-style hero: generous space above the headline, and a
+      photo wall tall enough to run past the bottom of the first screen —
+      you scroll to see the rest of it. */}
+  <div>
+    <HeroSection
+      next={next ? { id: next.id, name: next.name } : null}
+      stats={{ memberCount: members.length, competitionsHeld }}
+    />
     <PhotoWall columns={wallColumns} />
   </div>
 

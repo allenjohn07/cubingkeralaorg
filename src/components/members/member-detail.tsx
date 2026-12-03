@@ -8,7 +8,7 @@ import type { RankingsWcaEntry, WcaTeamMembership } from "@/types/ranking";
 import { capitalizeRole } from "@/utils/member-utils";
 import { getTeamName, formatDelegateStatus } from "@/utils/wca-teams";
 import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
-import { DESCRIPTION_TEXT, PAGE_TITLE, SUBSECTION_TITLE } from "@/lib/typography";
+import { DESCRIPTION_TEXT, SECTION_TITLE, SUBSECTION_TITLE } from "@/lib/typography";
 
 interface MemberDetailProps {
   member: RequestInfo;
@@ -41,25 +41,29 @@ export function MemberDetail({ member, summary, wcaData, tags }: MemberDetailPro
   return (
     <div className={`py-6 sm:py-10 ${NAVBAR_CONTAINER_CLASS}`}>
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[23.75rem_minmax(0,1fr)] lg:gap-16">
-        <div className="flex flex-col gap-6">
-          <div className="flex items-start gap-4">
+        {/* Profile column: photo at the top, then name and details
+            underneath it, all start-aligned. */}
+        <div className="flex flex-col items-start gap-6">
+          <div className="flex flex-col items-start gap-4">
             {hasRealAvatar ? (
               <img
                 src={member.avatarUrl}
                 alt={`${displayName}'s profile picture`}
-                className="size-28 shrink-0 rounded-md border border-border object-cover lg:size-40 lg:rounded-xl"
+                className="size-32 shrink-0 rounded-xl border border-border object-cover lg:size-40"
               />
             ) : (
-              <div className="flex size-28 shrink-0 items-center justify-center rounded-md border border-border bg-card text-2xl font-semibold text-muted-foreground lg:size-40 lg:rounded-xl lg:text-5xl">
+              <div className="flex size-32 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-4xl font-semibold text-muted-foreground lg:size-40 lg:text-5xl">
                 {displayName.slice(0, 1)}
               </div>
             )}
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <h1 className={PAGE_TITLE}>{displayName}</h1>
+            <div className="flex min-w-0 flex-col items-start gap-1.5">
+              {/* Smaller than other page titles (section-title size) — it's a
+                  name beside a photo, not a page heading. */}
+              <h1 className={SECTION_TITLE}>{displayName}</h1>
+              {localName ? <p className="text-sm text-muted-foreground">{localName}</p> : null}
               <Badge className="w-fit px-2 py-0 text-[0.6875rem] font-medium tracking-wide">
                 {capitalizeRole(member.role)}
               </Badge>
-              {localName ? <p className="text-sm text-muted-foreground">{localName}</p> : null}
               <Button variant="link" className="h-auto w-fit px-0" asChild>
                 <a
                   href={`https://www.worldcubeassociation.org/persons/${member.wcaid}`}
@@ -95,7 +99,7 @@ export function MemberDetail({ member, summary, wcaData, tags }: MemberDetailPro
             </div>
           ) : null}
 
-          <div className="flex items-start gap-4">
+          <div className="flex items-start gap-6">
             <SidebarStat label="Country">
               <span className="inline-flex items-center gap-2">
                 {member.country}

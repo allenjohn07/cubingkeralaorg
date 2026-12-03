@@ -24,7 +24,7 @@ export function JoinButton({ isLoggedIn, isMember }: JoinButtonProps) {
       <Button
         type="button"
         variant="link"
-        className="h-auto px-0"
+        className="h-auto cursor-pointer px-0"
         onClick={() => toast.info("Login to join")}
       >
         Join Cubing Kerala
@@ -59,7 +59,13 @@ export function JoinButton({ isLoggedIn, isMember }: JoinButtonProps) {
   };
 
   return (
-    <Button type="button" variant="link" className="h-auto px-0" onClick={handleJoin} disabled={isLoading}>
+    <Button
+      type="button"
+      variant="link"
+      className="h-auto cursor-pointer px-0"
+      onClick={handleJoin}
+      disabled={isLoading}
+    >
       {isLoading ? <Loader2 className="size-4 animate-spin" /> : "Join Cubing Kerala"}
     </Button>
   );

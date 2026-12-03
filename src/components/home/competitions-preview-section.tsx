@@ -50,7 +50,10 @@ function CompetitionsPreviewTable({
               <TableRow key={competition.id} className={DATA_GRID_ROW}>
                 <TableCell className={cn(DATA_GRID_CELL, "whitespace-nowrap")}>
                   <div className="flex items-center gap-2">
-                    <a href={`/competitions/${competition.id}`} className="font-medium text-foreground hover:text-primary">
+                    <a
+                      href={`/competitions/${competition.id}`}
+                      className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                    >
                       {competition.name}
                     </a>
                     <CompetitionStatusBadge

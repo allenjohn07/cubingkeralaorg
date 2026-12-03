@@ -171,10 +171,9 @@ body::-webkit-scrollbar {
     --card-foreground: 20 10% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 20 10% 12%;
-    /* Brand accent: a vivid green — the neon green from dark mode is
-       unreadable on white, so light mode uses a deeper, saturated shade
-       (~4:1) that keeps the same punchy hue. */
-    --primary: 112 85% 30%;
+    /* Brand accent: neutral — same tone as --foreground, so buttons/links
+       read as black-on-white rather than a brand color. */
+    --primary: 20 10% 12%;
     --primary-foreground: 0 0% 100%;
     --secondary: 40 14% 93%;
     --secondary-foreground: 20 10% 12%;
@@ -187,7 +186,7 @@ body::-webkit-scrollbar {
     --destructive-foreground: 0 0% 100%;
     --border: 40 12% 88%;
     --input: 40 12% 88%;
-    --ring: 112 85% 30%;
+    --ring: 20 10% 12%;
     --radius: 0.5rem;
   }
 
@@ -200,10 +199,10 @@ body::-webkit-scrollbar {
     --card-foreground: 40 20% 95%;
     --popover: 0 0% 9%;
     --popover-foreground: 40 20% 95%;
-    /* Brand accent: a light, bright green — slightly toned down from full
-       neon (~#78e86b). */
-    --primary: 113 72% 66%;
-    --primary-foreground: 20 12% 7%;
+    /* Brand accent: neutral — same tone as --foreground, so buttons/links
+       read as white-on-black rather than a brand color. */
+    --primary: 40 20% 95%;
+    --primary-foreground: 0 0% 7%;
     --secondary: 20 10% 15%;
     --secondary-foreground: 40 20% 95%;
     --muted: 20 10% 15%;
@@ -214,7 +213,7 @@ body::-webkit-scrollbar {
     --destructive-foreground: 0 0% 100%;
     --border: 20 10% 20%;
     --input: 20 10% 20%;
-    --ring: 113 72% 66%;
+    --ring: 40 20% 95%;
   }
 }
 

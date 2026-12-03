@@ -89,7 +89,7 @@ export function RankingsTable({
                   <a
                     href={`/members/${member.person.id}`}
                     className={cn(
-                      "hover:text-primary",
+                      "underline-offset-4 hover:text-primary hover:underline",
                       isUnavailable && "text-muted-foreground",
                     )}
                   >

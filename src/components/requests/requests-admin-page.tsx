@@ -186,7 +186,7 @@ export function RequestsAdminPage({ initialRequests, initialMembers }: RequestsA
                         href={`https://www.worldcubeassociation.org/persons/${request.wcaid}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-xs text-muted-foreground hover:text-primary"
+                        className="font-mono text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
                       >
                         {request.wcaid}
                       </a>
@@ -256,7 +256,10 @@ export function RequestsAdminPage({ initialRequests, initialMembers }: RequestsA
                   return (
                     <TableRow key={member.wcaid} className={DATA_GRID_ROW}>
                       <TableCell className={cn(DATA_GRID_CELL, "whitespace-nowrap font-medium")}>
-                        <a href={`/members/${member.wcaid}`} className="hover:text-primary">
+                        <a
+                          href={`/members/${member.wcaid}`}
+                          className="underline-offset-4 hover:text-primary hover:underline"
+                        >
                           {member.name.split("(")[0]}
                         </a>
                       </TableCell>
@@ -265,7 +268,7 @@ export function RequestsAdminPage({ initialRequests, initialMembers }: RequestsA
                           href={`https://www.worldcubeassociation.org/persons/${member.wcaid}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-mono text-xs text-muted-foreground hover:text-primary"
+                          className="font-mono text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
                         >
                           {member.wcaid}
                         </a>

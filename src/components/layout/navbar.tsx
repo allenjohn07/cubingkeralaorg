@@ -86,7 +86,7 @@ export const Navbar = ({
               type="button"
               onClick={isLoggedIn ? logout : login}
               className={cn(
-                "hidden cursor-pointer text-sm font-medium underline underline-offset-4 transition-opacity hover:opacity-70 lg:inline-block",
+                "hidden cursor-pointer text-sm font-medium underline-offset-4 hover:underline lg:inline-block",
                 isLoggedIn ? "text-destructive" : "text-primary",
               )}
             >

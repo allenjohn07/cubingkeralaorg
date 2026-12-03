@@ -11,9 +11,9 @@ import type { FilterState } from "@/types/ranking";
 import { getEventName, RANKED_EVENT_IDS } from "@/utils/event-names";
 import { cn } from "@/lib/utils";
 
-/** Matches the outline `Button` variant — bordered, bg-background, same hover treatment. */
+/** Matches the outline `sm` Button — same height (h-8), text size/weight and color, bordered, bg-background, same hover treatment. */
 const TRIGGER_CLASS =
-  "flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors hover:border-foreground/15 hover:bg-accent hover:text-accent-foreground";
+  "flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-xs font-medium text-muted-foreground outline-none transition-colors hover:border-foreground/15 hover:bg-accent hover:text-accent-foreground";
 
 interface FilterComponentProps {
   onFilterChange: (filter: FilterState) => void;

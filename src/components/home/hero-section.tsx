@@ -10,9 +10,24 @@ export type HeroNext = { id: string; name: string } | null;
 // edge, then one row with the description on the left and a single
 // "what's new" link on the right — here the next competition (live data),
 // falling back to the WhatsApp group when nothing is announced.
-export default function HeroSection({ next }: { next: HeroNext }) {
+export type HeroStats = { memberCount: number; competitionsHeld: number };
+
+export default function HeroSection({ next, stats }: { next: HeroNext; stats: HeroStats }) {
   return (
-    <section className={`${NAVBAR_CONTAINER_CLASS} pt-16 sm:pt-20`}>
+    <section className={`${NAVBAR_CONTAINER_CLASS} pt-20 sm:pt-28 lg:pt-32`}>
+      {/* Small stats pill above the headline (where linear.app shows its
+          announcement pill) — live counts from the database. Styled like an
+          outline `sm` Button (e.g. the competitions Refresh button), minus
+          the hover, since it isn't clickable. */}
+      <p className="mb-6 inline-flex h-8 items-center gap-2 rounded-md border border-input bg-background px-3 text-xs font-medium text-muted-foreground shadow-sm">
+        <span>
+          <span className="text-foreground tabular-nums">{stats.memberCount}</span> members
+        </span>
+        <span aria-hidden className="text-muted-foreground/50">·</span>
+        <span>
+          <span className="text-foreground tabular-nums">{stats.competitionsHeld}</span> competitions held
+        </span>
+      </p>
       <h1
         className={`${PAGE_TITLE} lg:whitespace-nowrap`}
       >

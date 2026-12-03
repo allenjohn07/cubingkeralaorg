@@ -46,7 +46,6 @@ export function RankingsPreviewSection({
         <h2 className={SUBSECTION_TITLE}>Rankings</h2>
         <FilterComponent
           onFilterChange={setFilter}
-          triggerClassName="h-7 text-xs"
           eventWidthClassName="w-[5.625rem] sm:w-[6.875rem]"
         />
       </div>

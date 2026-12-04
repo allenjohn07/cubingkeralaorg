@@ -31,7 +31,7 @@ export function RefreshButton() {
   };
 
   return (
-    <Button type="button" variant="link" onClick={handleRefresh} disabled={isRefreshing} className="relative h-auto px-0">
+    <Button type="button" variant="link" onClick={handleRefresh} disabled={isRefreshing} className="relative h-auto px-0 cursor-pointer">
       {/* Label stays in layout (just hidden) so the button keeps its width while the spinner overlays it. */}
       <span className={isRefreshing ? "invisible" : undefined}>Refresh</span>
       {isRefreshing && <Loader2 className="absolute size-4 animate-spin" />}

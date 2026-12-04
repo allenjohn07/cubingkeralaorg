@@ -23,7 +23,7 @@ export function CompetitionStatusBadge({
     return (
       <Badge
         variant="outline"
-        className="border-none bg-primary/10 px-2 py-0 text-[0.6875rem] font-medium tracking-wide text-primary"
+        className="border-none bg-green-500/10 px-2 py-0 text-[0.6875rem] font-medium tracking-wide text-green-600 dark:text-green-400"
       >
         Upcoming
       </Badge>

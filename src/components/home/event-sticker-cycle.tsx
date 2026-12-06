@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { WCA_EVENT_STICKERS, WCA_STICKER_FILTER } from "./wca-event-stickers";
 
@@ -12,11 +13,11 @@ const SLOT_SECONDS = 2.2;
 // exactly one is visible at a time. No script, nothing to hydrate. Under
 // reduced motion only the first (3×3×3) shows, static. Decorative — the
 // headline reads the same without it.
-export function EventStickerCycle({ className }: { className?: string }) {
+export function EventStickerCycle({ className, style }: { className?: string; style?: CSSProperties }) {
   const cycleSeconds = SLOT_SECONDS * WCA_EVENT_STICKERS.length;
 
   return (
-    <span aria-hidden className={cn("event-sticker-cycle relative inline-block", className)}>
+    <span aria-hidden className={cn("event-sticker-cycle relative inline-block", className)} style={style}>
       {/* The shared white-outline + shadow filter the stickers reference. */}
       <svg width="0" height="0" className="absolute" dangerouslySetInnerHTML={{ __html: `<defs>${WCA_STICKER_FILTER}</defs>` }} />
       {WCA_EVENT_STICKERS.map((sticker, index) => (

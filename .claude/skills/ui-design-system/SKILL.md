@@ -176,11 +176,12 @@ On mobile this stacks (media first, centered); at `lg:` it goes side-by-side.
   popup open/close motion (Dialog/Sheet/DropdownMenu/Tooltip appear instantly; the
   `tw-animate-css` package was removed). Plain hover color transitions, loading
   spinners (`animate-spin`) and the page-loading bar are fine. The landing page's
-  photo-wall drift and the hero's WCA event sticker cycle
-  (`EventStickerCycle`, stickers in `components/home/wca-event-stickers.ts`) are
-  the deliberate exceptions. Don't reintroduce entrance
+  photo-wall drift, the hero's WCA event sticker cycle
+  (`EventStickerCycle`, stickers in `components/home/wca-event-stickers.ts`) and
+  the hero headline's one-time word reveal (`.hero-reveal`: blur + fade + rise,
+  staggered 70ms) are the deliberate exceptions. Don't reintroduce entrance
   animations — `e2e/theme.spec.ts` fails if anything in `<main>` outside the
-  photo wall and the sticker cycle is animated.
+  photo wall, the sticker cycle and the hero reveal is animated.
 - The site-wide background is `DotGrid` (`src/components/layout/dot-grid.astro`,
   rendered once in `Layout.astro`): a static, fixed CSS grid of tiny dots
   (`.dot-grid` in `global.css`, 12px pitch, ~1px dots in `--foreground` at low

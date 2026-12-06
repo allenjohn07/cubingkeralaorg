@@ -81,6 +81,38 @@ body::-webkit-scrollbar {
   }
 }
 
+/* Hero headline reveal (components/home/hero-section.tsx), linear.app
+   style: each word fades in from a soft blur while drifting up a little,
+   staggered via inline animation-delay. Runs once on load; off under
+   reduced motion. inline-block so the transform applies to inline words. */
+.hero-reveal {
+  display: inline-block;
+  animation: hero-reveal-in 0.9s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+}
+
+p.hero-reveal {
+  display: block;
+}
+
+@keyframes hero-reveal-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    animation: none;
+  }
+}
+
 /* Hero WCA event stickers (components/home/event-sticker-cycle.tsx): every
    sticker runs this cycle, offset by one slot, so one is visible at a time.
    Laid out for 17 slots (the 17 WCA events): a slot is 5.88% of the cycle —

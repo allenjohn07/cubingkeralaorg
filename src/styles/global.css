@@ -187,7 +187,10 @@ p.hero-reveal {
    grid of ~1px dots in the text color at low opacity, so they adapt to the
    theme. Barely there on purpose — texture, not decoration. */
 .dot-grid {
-  background-image: radial-gradient(circle, hsl(var(--foreground) / 0.13) 0.6px, transparent 0.9px);
+  /* Faint and even everywhere: low enough opacity that the dots read as a
+     texture and never compete with text (about the strength the old
+     behind-content fade had, but uniform across the page). */
+  background-image: radial-gradient(circle, hsl(var(--foreground) / 0.05) 0.6px, transparent 0.9px);
   background-size: 12px 12px;
   background-position: center;
 }

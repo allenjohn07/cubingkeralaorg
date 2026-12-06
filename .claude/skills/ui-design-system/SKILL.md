@@ -185,7 +185,8 @@ On mobile this stacks (media first, centered); at `lg:` it goes side-by-side.
 - The site-wide background is `DotGrid` (`src/components/layout/dot-grid.astro`,
   rendered once in `Layout.astro`): a static, fixed CSS grid of tiny dots
   (`.dot-grid` in `global.css`, 12px pitch, ~1px dots in `--foreground` at low
-  opacity). No canvas, script or animation — keep it that way; it's texture.
+  opacity, ~5% — faint and even everywhere so it never competes with text). No
+  canvas, script, mask or animation — keep it that way; it's texture.
 
 ## Mock data
 

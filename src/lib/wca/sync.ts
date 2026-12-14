@@ -92,12 +92,11 @@ export async function syncMemberWcaData(
   const { timeBudgetMs, rotateOffset = false } = options;
   const sortedIds = [...wcaIds].sort();
   let idsToSync = sortedIds;
-  let nextOffset = 0;
+  let offset = 0;
 
   if (rotateOffset) {
-    const offset = await getWcaSyncOffset(db);
+    offset = await getWcaSyncOffset(db);
     idsToSync = sortedIds.map((_, index) => sortedIds[(offset + index) % sortedIds.length]);
-    nextOffset = (offset + sortedIds.length) % sortedIds.length;
   }
 
   console.log(`[WcaSync] Starting sync for ${idsToSync.length} members...`);
@@ -119,7 +118,12 @@ export async function syncMemberWcaData(
     }
   }
 
+  // Advance by how many were actually processed, not the full list length
+  // (that was a no-op mod-length — see git history), so a run that hits
+  // its time budget picks up where it left off next time instead of
+  // re-covering the same prefix forever.
   if (rotateOffset && sortedIds.length > 0) {
+    const nextOffset = (offset + syncedCount) % sortedIds.length;
     await setWcaSyncOffset(db, nextOffset);
   }
 

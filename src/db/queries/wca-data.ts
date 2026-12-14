@@ -31,8 +31,11 @@ export async function getMemberTags(db: Db, wcaid: string): Promise<MemberTags> 
 
 /**
  * Ported from wca/sync.ts's upsertMemberWcaDataRecord — skips the rewrite
- * (just bumps updatedAt) when competition_count and personal_records are
- * unchanged, same dedupe optimization as the original.
+ * (just bumps updatedAt) when competition_count, personal_records, medals,
+ * and records are all unchanged, same dedupe optimization as the original.
+ * Medals/records must be checked too: a past competition's results can be
+ * corrected on WCA (changing a podium placement) without competition_count
+ * or personal_records changing, and that must not be skipped.
  */
 export async function upsertMemberWcaData(db: Db, wcaid: string, data: CompetitorData): Promise<void> {
   const existing = await getMemberWcaDataRow(db, wcaid);
@@ -42,8 +45,10 @@ export async function upsertMemberWcaData(db: Db, wcaid: string, data: Competito
     const existingData = JSON.parse(existing.data) as CompetitorData;
     const isCompsSame = existingData?.competition_count === data.competition_count;
     const isPRsSame = JSON.stringify(existingData?.personal_records) === JSON.stringify(data.personal_records);
+    const isMedalsSame = JSON.stringify(existingData?.medals) === JSON.stringify(data.medals);
+    const isRecordsSame = JSON.stringify(existingData?.records) === JSON.stringify(data.records);
 
-    if (isCompsSame && isPRsSame) {
+    if (isCompsSame && isPRsSame && isMedalsSame && isRecordsSame) {
       await db.update(memberWcaData).set({ updatedAt: now }).where(eq(memberWcaData.wcaid, wcaid));
       return;
     }

@@ -4,7 +4,8 @@ import { MemberDetail } from "@/components/members/member-detail";
 import { env } from "cloudflare:workers";
 import { getDb } from "@/db/client";
 import { getMemberByWcaid, getWcaSummaryForMembers, getRankingsWcaDataForMembers } from "@/db/queries/members";
-import { getMemberTags } from "@/db/queries/wca-data";
+import { getMemberTags, getMemberWcaDataRow } from "@/db/queries/wca-data";
+import { isWcaCacheFresh, syncSingleMemberWcaData } from "@/lib/wca/sync";
 
 // SSR — every member gets looked up per-request against D1 now, no
 // getStaticPaths/prerendered-paths list to keep in sync with real data.
@@ -16,13 +17,25 @@ if (!member) {
   return Astro.redirect("/members");
 }
 
-const [wcaSummaries, rankingsWcaData, tags] = await Promise.all([
+const [wcaSummaries, rankingsWcaData, tags, wcaRow] = await Promise.all([
   getWcaSummaryForMembers(db, [wcaid as string]),
   getRankingsWcaDataForMembers(db, [wcaid as string]),
   getMemberTags(db, wcaid as string),
+  getMemberWcaDataRow(db, wcaid as string),
 ]);
 const summary = wcaSummaries[wcaid as string];
 const wcaData = rankingsWcaData[wcaid as string];
+
+// This specific member's page is being looked at right now, so it's worth
+// more than waiting for the daily cron's rotation to reach them: serve
+// today's cached numbers immediately, but kick off a live refresh in the
+// background (doesn't block this response) so the next visit is current.
+// Scoped to this single-member page only — doing this on the bulk
+// members/rankings listings would fire a live fetch per row on every
+// pageview.
+if (!wcaRow || !isWcaCacheFresh(wcaRow.updatedAt)) {
+  Astro.locals.cfContext.waitUntil(syncSingleMemberWcaData(db, wcaid as string));
+}
 ---
 
 <Layout

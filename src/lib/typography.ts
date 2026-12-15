@@ -2,7 +2,7 @@
 // Use these instead of hand-writing size classes on headings/descriptions.
 
 /** Every page's <h1> — including the landing hero. */
-export const PAGE_TITLE = "text-4xl font-semibold tracking-tight md:text-5xl";
+export const PAGE_TITLE = "text-3xl font-semibold tracking-tight md:text-5xl";
 
 /** A major section of a page (landing sections, Learn's sections). */
 export const SECTION_TITLE = "text-2xl font-semibold tracking-tight md:text-3xl";

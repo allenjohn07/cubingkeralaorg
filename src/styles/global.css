@@ -57,28 +57,6 @@ body::-webkit-scrollbar {
     display: none;
   }
 
-  /* Landing photo wall (components/home/photo-wall.tsx): columns of photos
-     drifting vertically, alternating direction, inside a frame that fades
-     out at the top and bottom. Content is duplicated in the component, so
-     translateY(-50%) lands exactly on the second copy — a seamless loop. */
-  .photo-wall {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
-  }
-
-  .photo-wall-column {
-    animation: photo-wall-drift linear infinite;
-  }
-
-  .photo-wall-column-reverse {
-    animation-direction: reverse;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .photo-wall-column {
-      animation: none;
-    }
-  }
 }
 
 /* Hero headline reveal (components/home/hero-section.tsx), linear.app
@@ -163,15 +141,6 @@ p.hero-reveal {
   .event-sticker:first-of-type {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes photo-wall-drift {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-50%);
   }
 }
 

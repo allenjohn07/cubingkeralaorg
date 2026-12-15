@@ -7,8 +7,17 @@ import type { CompetitorData } from "@/types/ranking";
 /** Align with the daily cron; stale rows refresh on the next sync run. */
 export const CACHE_DURATION_MS = 24 * 60 * 60 * 1000;
 
-const SYNC_CONCURRENCY = 5;
-const WCA_API_BATCH_DELAY_MS = 500;
+// Sequential, one request at a time, 1.2s apart: confirmed by direct testing
+// that WCA's public API starts returning 429 after ~60 requests within a
+// ~10s burst (the old 5-concurrent/500ms pace). That 429 was previously
+// indistinguishable from "member genuinely has no data" (see
+// fetchWcaPersonData below) — it silently dropped roughly the back half of
+// the roster's sync every single run, which is why the offset-rotation fix
+// alone didn't resolve the staleness: every run "completed" the full list
+// (so the offset kept wrapping back to the same value), but only the first
+// ~60 requests actually succeeded before the rate limit kicked in.
+const SYNC_CONCURRENCY = 1;
+const WCA_API_BATCH_DELAY_MS = 1200;
 const WCA_SYNC_OFFSET_KEY = "wca_sync_offset";
 const WCA_API_ORIGIN = "https://www.worldcubeassociation.org";
 const WCA_PERSON_API_PATH = "/api/v0/persons/";
@@ -46,7 +55,16 @@ export async function fetchWcaPersonData(wcaId: string): Promise<CompetitorData 
 
   try {
     const response = await fetch(personUrl, { cache: "no-store" });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      // A 429 used to be silently indistinguishable from "no data for this
+      // ID" — logged now so a rate-limiting regression (e.g. the pacing
+      // above getting tightened again) is visible in `wrangler tail`
+      // instead of just quietly leaving rows stale.
+      if (response.status === 429) {
+        console.error(`[WcaSync] Rate limited (429) fetching WCA ID: ${wcaId}`);
+      }
+      return null;
+    }
     return (await response.json()) as CompetitorData;
   } catch (error) {
     console.error("[WcaSync] Error fetching WCA ID:", wcaId, error);

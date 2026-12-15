@@ -318,7 +318,13 @@ export default {
     const wcaIds = await getAllMemberWcaIds(db);
 
     console.log(`[Cron] Triggered WCA Sync for ${wcaIds.length} members`);
-    await syncMemberWcaData(db, wcaIds, { timeBudgetMs: 50_000, rotateOffset: true });
+    // 110s, not 50s: wca/sync.ts now paces requests to stay under WCA's
+    // rate limit (1 at a time, 1.2s apart — the previous 5-concurrent/500ms
+    // pace got ~429'd after ~60 requests), which needs more wall-clock time
+    // to cover the same roster. This is I/O-bound (awaiting fetch/setTimeout),
+    // not CPU-bound, so it doesn't meaningfully add to the Worker's actual
+    // CPU time budget — only to how long the invocation takes.
+    await syncMemberWcaData(db, wcaIds, { timeBudgetMs: 110_000, rotateOffset: true });
 
     console.log("[Cron] Triggered Competitions Sync");
     await syncCompetitions(db);

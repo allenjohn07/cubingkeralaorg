@@ -1,7 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import HeroSection from "@/components/home/hero-section";
-import { PhotoWall, toWallColumns } from "@/components/home/photo-wall";
 import { LandingSection } from "@/components/home/landing-blocks";
 import { UpcomingCompetitionsSection, PastCompetitionsSection } from "@/components/home/competitions-preview-section";
 import { HighlightVideoSection } from "@/components/home/highlight-video-section";
@@ -38,15 +37,14 @@ const [wcaSummaries, rankingsWcaData] = await Promise.all([
   getRankingsWcaDataForMembers(db, memberWcaIds),
 ]);
 
-// Photo wall tiles render ~20vw wide on desktop (33vw on phones): 320w
-// for small screens, 640w for 2x / larger ones.
-const wallColumns = toWallColumns(
-  photos.map((photo) => ({
-    src: mediaImageUrl(photo.path, 640),
-    srcSet: mediaImageSrcSet(photo.path, [320, 640]),
-    alt: photo.alt,
-  })),
-);
+// The hero's photo grid is a bento mosaic — most tiles cap around
+// 13rem/208px, but the couple of large 2×2 cells reach ~27rem/432px, so
+// the 800w step earns its keep for those.
+const heroPhotos = photos.map((photo) => ({
+  src: mediaImageUrl(photo.path, 320),
+  srcSet: mediaImageSrcSet(photo.path, [320, 640, 800]),
+  alt: photo.alt,
+}));
 
 // Live data for the hero's "Next →" link.
 const next = upcoming[0];
@@ -58,20 +56,21 @@ const competitionsHeld = allPast.filter((competition) => !competition.cancelled_
   title="Cubing Kerala | Rubik's Cube Community & Competitions"
   footerTopPaddingClassName="pt-10"
 >
-  {/* Laid out after linear.app's landing page: a left-aligned headline with
-      a "Next →" link, a photo wall of the community (where Linear shows its
-      product screenshot), then sections (small
-      label, big heading, content). */}
-  {/* linear.app-style hero: generous space above the headline, and a
-      photo wall tall enough to run past the bottom of the first screen —
-      you scroll to see the rest of it. */}
-  <div>
-    <HeroSection
-      next={next ? { id: next.id, name: next.name } : null}
-      stats={{ memberCount: members.length, competitionsHeld }}
-    />
-    <PhotoWall columns={wallColumns} />
-  </div>
+  {/* Centered headline, then a static bento mosaic of community photos —
+      no hover tricks, no parallax, no marquee, no auto-cycling. Which
+      photos are featured reshuffles on every real page load (a tiny
+      inline script, client-side — see hero-section.tsx's top-of-file
+      comment for why that's client-side and not a server-side
+      Math.random(): this route is edge-cached); whatever doesn't fit is a
+      click away behind a "view more" button. HeroSection
+      renders all of this as part of its own static markup (a `photos`
+      prop, nothing more) — still no separate island/hydration needed for
+      this section. */}
+  <HeroSection
+    next={next ? { id: next.id, name: next.name } : null}
+    stats={{ memberCount: members.length, competitionsHeld }}
+    photos={heroPhotos}
+  />
 
   <div class="mt-24 flex flex-col gap-28 sm:mt-32 sm:gap-36">
     <div>

@@ -60,6 +60,15 @@ for `astro-island`/`component-export` if unsure.
   other deliberately narrow reading columns, never as a replacement for it.
 - **`cn()`** (`@/lib/utils`, clsx + tailwind-merge) for every conditional/merged
   className. Don't hand-concatenate template strings for conditional classes.
+- **A hero/first-screen section fills the viewport below the sticky navbar, capped
+  on tall monitors:** `HeroSection` uses
+  `min-h-[min(calc(100dvh-4rem),54rem)] flex flex-col justify-between` — `4rem`
+  matches the navbar's `h-16` row, and the `min()` cap keeps it from becoming an
+  empty gap on very tall desktop screens. `justify-between` anchors the top content
+  (headline, etc.) to the top and the next element (the photo collage) to the
+  bottom. Without a min-height here, a short first screen lets the next landing
+  section peek in at the bottom of the viewport on load, which reads as unfinished
+  rather than a deliberate "scroll for more" cue.
 - Page sections wrap in `<div class={NAVBAR_CONTAINER_CLASS}>` with `py-6 sm:py-10` (or
   similar) for list/detail pages; the homepage uses `flex flex-col gap-28` between
   stacked sections inside that same container.
@@ -160,28 +169,133 @@ On mobile this stacks (media first, centered); at `lg:` it goes side-by-side.
 - Video sections autoplay when scrolled into view and pause when scrolled out
   (`IntersectionObserver`, see `HighlightVideoSection`), `muted` + `playsInline` +
   native `controls` (autoplay must be muted or browsers block it).
+- **Centered hero, headline wraps until there's room not to, a reshuffled
+  bento photo grid under it:** the landing hero (`HeroSection` + the hero's
+  own `<h1>`/description) is centered — `flex flex-col items-center
+  text-center`.
+  The headline keeps `PAGE_TITLE`'s own `text-4xl`/`md:text-5xl` (don't shrink
+  it to force one line on narrow screens — a title reading the same size as
+  the paragraph under it undercuts the heading hierarchy; tried a fluid
+  `clamp()` down to ~1rem specifically to force one line on phones, it just
+  made the title look as small as the body text, not "nicely compact").
+  Instead: `max-w-3xl` so it wraps onto two sensible lines on phones/tablets
+  (normal, expected there), and `xl:max-w-none xl:whitespace-nowrap` forces
+  one line only once `PAGE_TITLE`'s own size actually has enough room for
+  this exact phrase without any shrinking — around the hero's `xl:` (1280px
+  container) step.
+
+  The photo section underneath it (`HeroSection`'s own `photos` prop) is a
+  **static bento mosaic**, not a uniform grid and not auto-cycling: `grid-cols-2
+  sm:grid-cols-4 lg:grid-cols-6` (even column counts at every breakpoint, so
+  a 2-wide cell always divides cleanly into a row) plus `grid-flow-row-dense`,
+  with most tiles a plain `aspect-square` 1×1 cell and a couple
+  (`LARGE_TILE_INDICES` — picked by position, spread out rather than
+  clustered) a bigger `col-span-2 row-span-2` cell. `grid-flow-row-dense` is
+  what makes this safe to hand-place without manually computing coordinates
+  — the dense-packing algorithm back-fills small tiles around the big ones,
+  so there's no hole left behind a 2×2 cell; an organic, not-quite-full last
+  row is normal and expected for this style (the tile count doesn't need to
+  divide evenly into the column count). Full width, same `~87.5rem` cap as
+  the rest of the page, same framed-photo look (`border border-border
+  bg-muted rounded-xl`) used everywhere else. The revealed "rest" grid (see
+  below) is the exact same `PhotoGrid` component/classes — same width,
+  columns and bento treatment — not a separate, smaller uniform grid; the
+  two were built as one shared component specifically so they can't drift
+  apart in style.
+
+  Two mechanisms do the job six *animated* treatments at this spot were all
+  trying (and failing) to do — reused feedback was specifically "I don't
+  need the image itself to change, just let me get to the rest of them":
+  - **A tiny inline `<script>` (`HERO_PHOTO_SHUFFLE_SCRIPT`) reshuffles
+    which photos are in the featured mosaic, client-side, on every real
+    page load.** This is *not* a server-side `Math.random()` — the
+    homepage is one of `worker.ts`'s `CACHEABLE_PATTERNS` (edge-cached up
+    to 60s fresh / 24h stale for anonymous visitors), so a server-computed
+    shuffle would get frozen into that cached response and show the same
+    "random" set to every visitor for most of a day instead of "every time
+    the page loads". The script reads every rendered `.hero-photo-img`'s
+    current `src`/`srcset`/`alt`, Fisher-Yates shuffles that list, then
+    writes it back onto the *same* elements — the bento layout's CSS
+    (which positions are the big `2×2` cells) is keyed to DOM position,
+    not content, so this only ever changes which photo is where, never the
+    mosaic's shape. **Plain vanilla JS via `dangerouslySetInnerHTML`, not a
+    React island** — same reason `EventStickerCycle` embeds raw SVG the
+    same way, and the same pattern as `Layout.astro`'s own anti-FOUC theme
+    script: this is static, non-hydrated markup, so a plain inline script
+    is the only way to run anything here at all. **If you need a
+    server-computed value to vary per visitor, check whether the route is
+    edge-cached first** (`worker.ts`'s `CACHEABLE_PATTERNS`) — a cached
+    route needs a client-side mechanism for anything that's supposed to
+    differ per *view*, not just per *render*.
+  - **Whatever doesn't fit is one click away**, via two plain `<button>`s
+    (`#hero-photos-more` / `#hero-photos-less`) wired up by a second tiny
+    inline script (`HERO_PHOTO_TOGGLE_SCRIPT`) that toggles a `hidden`
+    class on the revealed grid. `<details>`/`<summary>` was the first
+    attempt, then a hidden-checkbox-+-`<label>` hack — both abandoned.
+    `<details>` only allows *one* trigger, always positioned before its
+    content, and this needed two: "view more" at the top (same position
+    and `TEXT_LINK` style the homepage's other "View all X →" preview
+    links use — `self-start text-left` override the hero's own centered
+    layout) and "show fewer" at the *bottom* of the revealed grid, so
+    collapsing it doesn't need a scroll back up. The checkbox+`<label>`
+    version fixed *that*, but introduced a worse bug: focusing the hidden
+    checkbox (`position: absolute`, clipped to 1×1px) made the browser
+    scroll the whole page to the very top — confirmed empirically
+    (Chromium's focus-scroll-into-view logic resolves incorrectly for an
+    off-screen/clipped absolutely-positioned target; a genuinely visible
+    element never triggers it, since it's already in view when clicked).
+    Real `<button>`s sidestep the whole bug class. No popup-motion
+    exception needed either way since the grid appears/disappears
+    instantly (same rule as Dialog/Sheet/DropdownMenu/Tooltip).
+
+  Neither of those needs a React island or `client:load` — both are plain
+  `<script>` tags in otherwise-static markup, acting on plain DOM
+  elements/classes — so this section is still **plain server-rendered
+  markup**, no `relative`/min-height wrapper, same as the headline above it.
 
 ## Motion
 
-- Anything scroll-adjacent should be pure CSS (transforms/keyframes), not JS scroll
-  listeners — earlier JS-driven scroll interceptors caused real scroll-capture/jank
-  bugs. The landing page's `PhotoWall` (`components/home/photo-wall.tsx`) is the
-  pattern: columns of photos drifting vertically via a `translateY(-50%)` keyframe
-  over duplicated content, alternating `animation-direction`, a top/bottom
-  `mask-image` fade, no hover pause. Each column's loop copy must be taller than
-  the frame or the loop shows a gap (short columns repeat photos to guarantee it). Respect `prefers-reduced-motion`.
-- Framer Motion is installed but not currently used anywhere in the UI — don't add it
-  speculatively; CSS has covered every case so far.
-- **No decorative animations.** No scroll-reveal, no entrance fades/rises, no
-  popup open/close motion (Dialog/Sheet/DropdownMenu/Tooltip appear instantly; the
-  `tw-animate-css` package was removed). Plain hover color transitions, loading
-  spinners (`animate-spin`) and the page-loading bar are fine. The landing page's
-  photo-wall drift, the hero's WCA event sticker cycle
-  (`EventStickerCycle`, stickers in `components/home/wca-event-stickers.ts`) and
-  the hero headline's one-time word reveal (`.hero-reveal`: blur + fade + rise,
-  staggered 70ms) are the deliberate exceptions. Don't reintroduce entrance
-  animations — `e2e/theme.spec.ts` fails if anything in `<main>` outside the
-  photo wall, the sticker cycle and the hero reveal is animated.
+- Anything continuously scroll-linked (position/progress tracked as you scroll)
+  should be pure CSS (transforms/keyframes), not a `scroll` event listener —
+  earlier JS-driven scroll interceptors caused real scroll-capture/jank bugs. A
+  one-shot "has this scrolled into view yet" check is different and is fine in JS
+  via `IntersectionObserver` (not a `scroll` listener) — `HighlightVideoSection`
+  (autoplay-on-view) does this; reuse that technique rather than a scroll
+  listener or a scroll-reveal library for anything that only needs to fire once.
+- There's no animation library in this project (no Framer Motion/`motion`,
+  despite older notes here once claiming otherwise — checked `package.json`
+  directly) — don't add one speculatively; CSS plus the odd plain JS listener
+  (`IntersectionObserver` above) has covered every case so far.
+- If a future feature genuinely needs pointer-reactive motion (parallax-on-
+  cursor, not scroll-linked — nothing in the app currently does this, an
+  earlier hero treatment tried it and was dropped): the pattern to reuse is a
+  plain `mousemove` listener (rAF-throttled), feature-detected to
+  mouse-capable devices only (`(hover: hover) and (pointer: fine)`), that just
+  sets an element's inline `transform` as a target — let a CSS `transition:
+  transform` on that element do the actual smoothing/easing, rather than
+  hand-rolling a requestAnimationFrame lerp loop.
+- **No decorative animations, with two deliberate, explicit exceptions.** No
+  scroll-reveal library, no popup open/close motion (Dialog/Sheet/DropdownMenu/
+  Tooltip appear instantly; the `tw-animate-css` package was removed). Plain hover
+  color transitions, loading spinners (`animate-spin`) and the page-loading bar are
+  fine, and so is any other `transition` with a real functional purpose (hover or
+  otherwise) — not just decoration. The two actual exceptions:
+  1. The hero's WCA event sticker cycle (`EventStickerCycle`, a CSS `animation`
+     loop, runs forever).
+  2. The hero's one-time word-by-word headline reveal (`.hero-reveal`, CSS
+     `animation`, runs once on load).
+
+  The hero photo grid's own motion-like moments — its "view more" reveal and
+  its per-load reshuffle — are deliberately *not* a third exception: the
+  reveal is a checkbox/label pair (appears instantly, no `animation`) and
+  the reshuffle script only changes *which* photos render, not how they
+  render.
+  `e2e/theme.spec.ts`'s "no entrance or scroll-reveal animations" test
+  specifically polices CSS `animation` (and a `data-reveal` attribute from an
+  old scroll-reveal library) — it exempts `.event-sticker-cycle` and
+  `.hero-reveal` by selector. Don't reintroduce a third exception without
+  very good reason — these two are deliberate, not a loophole to add more
+  through.
 - The site-wide background is `DotGrid` (`src/components/layout/dot-grid.astro`,
   rendered once in `Layout.astro`): a static, fixed CSS grid of tiny dots
   (`.dot-grid` in `global.css`, 12px pitch, ~1px dots in `--foreground` at low

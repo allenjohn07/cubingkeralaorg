@@ -53,16 +53,22 @@ test("rankings filter still drives both the subtitle and the table", async ({ pa
   await expect.poll(() => page.locator("main tbody tr").first().innerText()).not.toBe(firstRowBefore);
 });
 
-// The site has no decorative animations: no scroll-reveal, no entrance
-// fades, no popup open/close motion. (Loading spinners, the photo wall's
-// drift, the hero's WCA event sticker cycle and the hero headline reveal are
-// the deliberate exceptions.)
+// The site has no decorative *entrance* animations: no scroll-reveal
+// library, no popup open/close motion. (Loading spinners, the hero's WCA
+// event sticker cycle and the hero headline reveal are the deliberate
+// `animation` exceptions.) The hero's photo grid is static (each tile one
+// photo, no auto-cycling) and its "view more photos" / "show fewer
+// photos" are plain <button>s that toggle a `hidden` class via a tiny
+// inline script — an instant show/hide, no `animation` on either, so
+// neither needs an exception here. (The grid's photos do get reshuffled,
+// but client-side on load via a plain <script>, not as a CSS animation —
+// see hero-section.tsx.)
 test("pages have no entrance or scroll-reveal animations", async ({ page }) => {
   for (const path of ["/", "/members", "/rankings", "/competitions", "/learn"]) {
     await page.goto(path);
     const animated = await page.evaluate(() =>
       [...document.querySelectorAll("main *")]
-        .filter((el) => !el.closest(".photo-wall") && !el.closest(".event-sticker-cycle") && !el.closest(".hero-reveal"))
+        .filter((el) => !el.closest(".event-sticker-cycle") && !el.closest(".hero-reveal"))
         .filter((el) => getComputedStyle(el).animationName !== "none")
         .map((el) => `${el.tagName}.${String(el.className).slice(0, 60)}`),
     );

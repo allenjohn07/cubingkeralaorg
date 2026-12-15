@@ -1,9 +1,7 @@
 import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
-import { WHATSAPP_GROUP_URL } from "@/config/social";
 import { DESCRIPTION_TEXT, PAGE_TITLE, TEXT_LINK } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import { EventStickerCycle } from "./event-sticker-cycle";
-import { Button } from "../ui/button";
 
 export type HeroNext = { id: string; name: string } | null;
 
@@ -213,9 +211,8 @@ export default function HeroSection({
         <span className="hero-reveal" style={reveal(5)}>in</span>{" "}
         <span className="hero-reveal" style={reveal(6)}>Kerala</span>
       </h1>
-      <p className={`hero-reveal mt-6 max-w-xl ${DESCRIPTION_TEXT}`} style={reveal(8)}>
-        Home to cubers from all the districts in Kerala. Competitions, rankings, and everything happening in the
-        community.
+      <p className={`hero-reveal mt-6 ${DESCRIPTION_TEXT}`} style={reveal(8)}>
+        Home to cubers from all the districts in Kerala.
       </p>
       {/* A bento mosaic, not a uniform grid: most tiles are a plain 1×1
           cell, a couple are a bigger 2×2 cell (LARGE_TILE_INDICES).

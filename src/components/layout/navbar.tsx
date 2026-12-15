@@ -61,7 +61,7 @@ export const Navbar = ({
   }, [isDesktopNav, isMenuOpen]);
 
   return (
-    <div className="relative sticky top-0 z-[10000] border-b border-border/50 bg-background text-foreground">
+    <div className="sticky top-0 z-10000 border-b border-border/50 bg-background text-foreground">
       {/* Logo on the left; links, theme toggle and Login grouped on the
           right — all on the same wide container as the footer. */}
       <div className={NAVBAR_CONTAINER_CLASS}>
@@ -105,23 +105,23 @@ export const Navbar = ({
               aria-controls="mobile-menu-panel"
             >
               <span className="sr-only">{isMenuOpen ? "Close navigation menu" : "Open navigation menu"}</span>
-              <div className="relative h-[14px] w-[18px]">
+              <div className="relative h-3.5 w-4.5">
                 <span
                   className={cn(
-                    "absolute left-0 top-0 h-[2px] w-full rounded-full bg-current",
-                    isMenuOpen && "top-[6px] rotate-45",
+                    "absolute left-0 top-0 h-0.5 w-full rounded-full bg-current",
+                    isMenuOpen && "top-1.5 rotate-45",
                   )}
                 />
                 <span
                   className={cn(
-                    "absolute left-0 top-[6px] h-[2px] w-full rounded-full bg-current",
+                    "absolute left-0 top-1.5 h-0.5 w-full rounded-full bg-current",
                     isMenuOpen && "opacity-0",
                   )}
                 />
                 <span
                   className={cn(
-                    "absolute left-0 top-[12px] h-[2px] w-full rounded-full bg-current",
-                    isMenuOpen && "top-[6px] -rotate-45",
+                    "absolute left-0 top-3 h-0.5 w-full rounded-full bg-current",
+                    isMenuOpen && "top-1.5 -rotate-45",
                   )}
                 />
               </div>

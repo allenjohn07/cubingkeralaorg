@@ -33,7 +33,7 @@ function CompetitionsPreviewTable({
         <TableHeader className="[&_tr]:border-0">
           <TableRow className={DATA_GRID_ROW}>
             <TableHead className={cn(DATA_GRID_CELL, DATA_GRID_HEAD)}>Name</TableHead>
-            <TableHead className={cn(DATA_GRID_CELL, DATA_GRID_HEAD, "w-[9.375rem] whitespace-nowrap")}>Date</TableHead>
+            <TableHead className={cn(DATA_GRID_CELL, DATA_GRID_HEAD, "w-37.5 whitespace-nowrap")}>Date</TableHead>
             <TableHead className={cn(DATA_GRID_CELL, DATA_GRID_HEAD, "whitespace-nowrap")}>Location</TableHead>
             <TableHead className={cn(DATA_GRID_CELL, DATA_GRID_HEAD, "text-right")}>Events</TableHead>
           </TableRow>
@@ -105,7 +105,7 @@ export function PastCompetitionsSection({ past }: { past: Competition[] }) {
         <CompetitionsPreviewTable competitions={past} emptyMessage="No past competitions yet." />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-md bg-gradient-to-b from-transparent to-background"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 rounded-b-md bg-linear-to-b from-transparent to-background"
         />
       </div>
       <p className="mt-3 text-sm">

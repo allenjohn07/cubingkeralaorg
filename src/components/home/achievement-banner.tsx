@@ -41,7 +41,7 @@ export function AchievementBanner() {
           <p className={DESCRIPTION_TEXT}>
             <a
               href="/members/2022DEEP01"
-              className="font-medium text-foreground hover:text-primary"
+              className="font-medium text-muted-foreground transition-colors hover:text-primary"
             >
               Hari A. Deepak
             </a>{" "}
@@ -53,7 +53,7 @@ export function AchievementBanner() {
         <dl className="flex flex-col gap-1.5 text-sm">
           {COMPETITION_DETAILS.map((detail) => (
             <div key={detail.label}>
-              <dt className="inline font-medium text-foreground">{detail.label}: </dt>
+              <dt className="inline font-medium text-muted-foreground">{detail.label}: </dt>
               <dd className="inline text-muted-foreground">{detail.value}</dd>
             </div>
           ))}

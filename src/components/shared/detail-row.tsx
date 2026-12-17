@@ -19,7 +19,7 @@ export function DetailRow({
       )}
     >
       <p className="text-sm font-medium text-muted-foreground sm:w-32 sm:shrink-0">{label}</p>
-      <div className="text-foreground md:text-base">{children}</div>
+      <div className="text-muted-foreground md:text-base">{children}</div>
     </div>
   );
 }

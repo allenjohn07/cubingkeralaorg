@@ -52,7 +52,7 @@ function CompetitionsPreviewTable({
                   <div className="flex items-center gap-2">
                     <a
                       href={`/competitions/${competition.id}`}
-                      className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                      className="font-medium text-muted-foreground transition-colors hover:text-primary"
                     >
                       {competition.name}
                     </a>

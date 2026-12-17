@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const NAVBAR_HEIGHT_CLASS = "top-16";
 
 const LINK_CLASS =
-  "py-5 text-left text-2xl font-medium tracking-tight text-foreground transition-colors hover:text-primary";
+  "py-5 text-left text-2xl font-medium tracking-tight text-muted-foreground transition-colors hover:text-primary";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -115,7 +115,7 @@ export function MobileMenu({
                 onLogin();
                 onClose();
               }}
-              className={cn(LINK_CLASS, "text-primary underline underline-offset-4")}
+              className={cn(LINK_CLASS, "text-primary")}
             >
               Login
             </button>

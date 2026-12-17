@@ -78,7 +78,7 @@ export function HighlightVideoSection() {
           <dl className="flex flex-col gap-1.5 text-sm">
             {EVENT_DETAILS.map((detail) => (
               <div key={detail.label}>
-                <dt className="inline font-medium text-foreground">{detail.label}: </dt>
+                <dt className="inline font-medium text-muted-foreground">{detail.label}: </dt>
                 <dd className="inline text-muted-foreground">{detail.value}</dd>
               </div>
             ))}

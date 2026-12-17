@@ -186,7 +186,7 @@ export function RequestsAdminPage({ initialRequests, initialMembers }: RequestsA
                         href={`https://www.worldcubeassociation.org/persons/${request.wcaid}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                        className="font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
                       >
                         {request.wcaid}
                       </a>
@@ -258,7 +258,7 @@ export function RequestsAdminPage({ initialRequests, initialMembers }: RequestsA
                       <TableCell className={cn(DATA_GRID_CELL, "whitespace-nowrap font-medium")}>
                         <a
                           href={`/members/${member.wcaid}`}
-                          className="underline-offset-4 hover:text-primary hover:underline"
+                          className="text-muted-foreground transition-colors hover:text-primary"
                         >
                           {member.name.split("(")[0]}
                         </a>
@@ -268,7 +268,7 @@ export function RequestsAdminPage({ initialRequests, initialMembers }: RequestsA
                           href={`https://www.worldcubeassociation.org/persons/${member.wcaid}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-mono text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                          className="font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
                         >
                           {member.wcaid}
                         </a>

@@ -11,7 +11,7 @@ import { getEventName, RANKED_EVENT_IDS } from "@/utils/event-names";
 import { cn } from "@/lib/utils";
 import { LINK_TRIGGER } from "@/lib/typography";
 
-/** Styled as a link (LINK_TRIGGER), like the other link-style buttons. */
+/** Bordered control (LINK_TRIGGER) — same outline-button shape as Refresh. */
 const TRIGGER_CLASS = LINK_TRIGGER;
 
 interface FilterComponentProps {
@@ -36,7 +36,7 @@ export function FilterComponent({
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-4">
+    <div className="flex shrink-0 items-center gap-2">
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger
           className={cn(TRIGGER_CLASS, eventWidthClassName, triggerClassName)}
@@ -57,7 +57,10 @@ export function FilterComponent({
       </DropdownMenu>
 
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger className={cn(TRIGGER_CLASS, "capitalize", triggerClassName)} aria-label="Round">
+        <DropdownMenuTrigger
+          className={cn(TRIGGER_CLASS, "capitalize", triggerClassName)}
+          aria-label="Round"
+        >
           <span>{filter.round}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

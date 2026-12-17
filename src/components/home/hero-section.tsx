@@ -1,3 +1,4 @@
+import type React from "react";
 import { NAVBAR_CONTAINER_CLASS } from "@/components/layout/navbar/layout";
 import { DESCRIPTION_TEXT, PAGE_TITLE, TEXT_LINK } from "@/lib/typography";
 import { cn } from "@/lib/utils";
@@ -12,7 +13,7 @@ export type HeroNext = { id: string; name: string } | null;
 // auto-cycling either: each tile just shows one static photo). Whatever
 // doesn't fit in the mosaic is one click away via two plain <button>s
 // ("view more" at the top, "show fewer" at the bottom of the revealed
-// grid) wired up by a tiny inline script (HERO_PHOTO_TOGGLE_SCRIPT below).
+// grid) wired up by a tiny inline script (HERO_PHOTO_SCRIPT below).
 // A checkbox+<label> hack was tried first, but a real, already-visible
 // <button> is what actually fixes the bug that sank it: focusing the
 // hidden (clip-path, 1×1px, position:absolute) checkbox made the browser
@@ -33,9 +34,10 @@ export type HeroNext = { id: string; name: string } | null;
 // every visitor for most of a day, not "every time the page loads" like
 // the shuffle is supposed to. A small inline <script> (same is:inline-
 // equivalent pattern as Layout.astro's anti-FOUC theme script — plain
-// vanilla JS, not a React island) re-shuffles the already-rendered
-// .hero-photo-img elements' src/srcset/alt in the visitor's own browser
-// on every load instead, which is unaffected by any server/edge cache.
+// vanilla JS, not a React island) reorders the already-rendered tile
+// elements in the visitor's own browser on every load instead, which is
+// unaffected by any server/edge cache. Each photo's real src/srcset always
+// ships in the HTML, so the mosaic renders with or without that script.
 export type HeroStats = { memberCount: number; competitionsHeld: number };
 export type HeroPhoto = { src: string; srcSet: string; alt: string };
 
@@ -47,7 +49,7 @@ const FEATURED_COUNT = 12;
  *  cell — spread out, not clustered, so the mosaic reads as deliberate
  *  rather than random. The rest are plain 1×1. Picked by position, not by
  *  photo content: which actual photo lands in which position is shuffled
- *  client-side (see HERO_PHOTO_SHUFFLE_SCRIPT below), so there's no "best
+ *  client-side (see HERO_PHOTO_SCRIPT below), so there's no "best
  *  photo" signal to design around server-side anyway. */
 const LARGE_TILE_INDICES = new Set([0, 7]);
 
@@ -59,7 +61,7 @@ const PHOTO_SIZES_LARGE = "(min-width: 1024px) 27rem, (min-width: 640px) 21rem, 
  *  two always stay the same width/columns/tile style — same grid (even
  *  column counts + dense packing for the bento effect), just a different
  *  set of photos. */
-const PHOTO_GRID_CLASS = "hero-grid grid w-full grid-cols-2 grid-flow-row-dense gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6";
+const PHOTO_GRID_CLASS = "hero-grid grid w-full grid-cols-2 grid-flow-row-dense gap-1 sm:grid-cols-4 sm:gap-2 lg:grid-cols-6";
 
 function PhotoGrid({ photos, className }: { photos: HeroPhoto[]; className?: string }) {
   if (photos.length === 0) return null;
@@ -85,59 +87,91 @@ function PhotoGrid({ photos, className }: { photos: HeroPhoto[]; className?: str
   );
 }
 
-/** Runs once per real page load, in the visitor's own browser — reads
- *  every rendered .hero-photo-img's current src/srcset/alt, Fisher-Yates
- *  shuffles that list, then writes it back onto the same elements in their
- *  new order. The bento layout's CSS (which tiles are 1×1 vs the big 2×2)
- *  is keyed to DOM *position*, not content, so this only ever changes
- *  which photo appears where — the mosaic shape itself never moves.
+/** Runs once per real page load, in the visitor's own browser — Fisher-Yates
+ *  shuffles the tile elements themselves (across both grids, so which photos
+ *  are featured vs. behind "view more" varies per load), re-appends them in
+ *  the new order, then re-applies the positional bento classes and `sizes`
+ *  so the mosaic's *shape* stays identical while its contents move.
+ *
+ *  It deliberately moves NODES and never touches `src`/`srcset`. Two earlier
+ *  versions of this got it wrong, in opposite directions:
+ *  - Swapping `src`/`srcset` between already-rendered images re-points an
+ *    element the browser may already be fetching, aborting that request and
+ *    restarting it — the cause of intermittently-blank tiles on reload and
+ *    on Astro view-transition soft navs (e.g. clicking the logo).
+ *  - Holding the URLs in `data-src` and letting this script assign the real
+ *    `src` fixed that, but made every photo depend on this script running:
+ *    any load where it didn't (or where an image 404'd/stalled) left a tile
+ *    permanently blank, with nothing to fall back to.
+ *  Moving nodes has neither failure mode. The real `src`/`srcset` ship in the
+ *  HTML, so the preload scanner starts fetching immediately and the photos
+ *  render even if this script never runs at all — the shuffle is pure
+ *  progressive enhancement, and a moved element keeps whatever it had
+ *  already loaded.
+ *
  *  Plain vanilla JS via dangerouslySetInnerHTML (same reason
  *  EventStickerCycle embeds raw SVG the same way): this is static,
  *  non-hydrated markup, so there's no React tree on the client to hand
  *  this logic to — a plain inline script is the only way to run anything
  *  here at all, same as Layout.astro's own anti-FOUC theme script. */
-const HERO_PHOTO_SHUFFLE_SCRIPT = `(function () {
-  try {
-    var imgs = document.querySelectorAll(".hero-photo-img");
-    var data = [];
-    for (var i = 0; i < imgs.length; i++) {
-      data.push({
-        src: imgs[i].getAttribute("src"),
-        srcset: imgs[i].getAttribute("srcset"),
-        alt: imgs[i].getAttribute("alt"),
-      });
-    }
-    for (var i = data.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = data[i];
-      data[i] = data[j];
-      data[j] = t;
-    }
-    for (var i = 0; i < imgs.length; i++) {
-      imgs[i].setAttribute("src", data[i].src || "");
-      if (data[i].srcset) {
-        imgs[i].setAttribute("srcset", data[i].srcset);
-      } else {
-        imgs[i].removeAttribute("srcset");
-      }
-      imgs[i].setAttribute("alt", data[i].alt || "");
-    }
-  } catch (e) {}
-})();`;
+const HERO_PHOTO_SCRIPT = `(function () {
+  var LARGE = ${JSON.stringify([...LARGE_TILE_INDICES])};
+  var SIZES = ${JSON.stringify(PHOTO_SIZES)};
+  var SIZES_LARGE = ${JSON.stringify(PHOTO_SIZES_LARGE)};
 
-/** Wires up the two "view more" / "show fewer" buttons to show/hide the
- *  revealed photo grid. Plain vanilla JS for the same reason as the
- *  shuffle script above — nothing here is a React island to hand this to.
- *  Toggling a `hidden` class, not a React/CSS-only mechanism, is
- *  deliberate: see the top-of-file comment for why the earlier
- *  checkbox+<label> version caused a scroll-to-top bug that real,
- *  already-visible buttons don't have. */
-const HERO_PHOTO_TOGGLE_SCRIPT = `(function () {
-  try {
+  function shufflePhotos() {
+    var grids = document.querySelectorAll(".hero-grid");
+    if (!grids.length) return;
+    // Guard so the double init() on first load doesn't shuffle twice; a
+    // swapped-in DOM arrives without the marker and shuffles again.
+    if (grids[0].getAttribute("data-ck-shuffled") === "1") return;
+
+    var tiles = [];
+    var counts = [];
+    for (var g = 0; g < grids.length; g++) {
+      grids[g].setAttribute("data-ck-shuffled", "1");
+      counts.push(grids[g].childElementCount);
+      for (var k = 0; k < grids[g].children.length; k++) tiles.push(grids[g].children[k]);
+    }
+
+    for (var i = tiles.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = tiles[i];
+      tiles[i] = tiles[j];
+      tiles[j] = t;
+    }
+
+    // Re-appending an existing node moves it; the image it holds keeps
+    // whatever it has already fetched, so nothing reloads.
+    var at = 0;
+    for (var g2 = 0; g2 < grids.length; g2++) {
+      for (var n = 0; n < counts[g2]; n++) grids[g2].appendChild(tiles[at++]);
+    }
+
+    // The 2x2 cells belong to grid positions, not to particular photos, so
+    // re-apply them (and the matching \`sizes\`) after the move.
+    for (var g3 = 0; g3 < grids.length; g3++) {
+      var kids = grids[g3].children;
+      for (var p = 0; p < kids.length; p++) {
+        var big = LARGE.indexOf(p) !== -1;
+        kids[p].classList.toggle("col-span-2", big);
+        kids[p].classList.toggle("row-span-2", big);
+        var img = kids[p].querySelector("img");
+        if (img) img.setAttribute("sizes", big ? SIZES_LARGE : SIZES);
+      }
+    }
+  }
+
+  function wireToggle() {
     var more = document.getElementById("hero-photos-more");
     var less = document.getElementById("hero-photos-less");
     var rest = document.getElementById("hero-photos-rest");
     if (!more || !less || !rest) return;
+    // Marker lives on the element, not in a module flag, so the buttons that
+    // arrive with a swapped-in DOM get wired even though this script won't
+    // re-execute — and the ones already wired never get a second listener.
+    if (more.getAttribute("data-ck-bound") === "1") return;
+    more.setAttribute("data-ck-bound", "1");
     more.addEventListener("click", function () {
       rest.classList.remove("hidden");
       more.parentElement.classList.add("hidden");
@@ -146,7 +180,20 @@ const HERO_PHOTO_TOGGLE_SCRIPT = `(function () {
       rest.classList.add("hidden");
       more.parentElement.classList.remove("hidden");
     });
-  } catch (e) {}
+  }
+
+  function init() {
+    try { shufflePhotos(); } catch (e) {}
+    try { wireToggle(); } catch (e) {}
+  }
+
+  init();
+  // Astro's ClientRouter stamps this inline script with data-astro-exec after
+  // its first run and never re-executes it, so on every soft navigation back
+  // to "/" (clicking the logo, say) the swapped-in hero would otherwise get no
+  // shuffle and dead "view more"/"show fewer" buttons. document survives those
+  // swaps, so one listener here re-runs init() against each new DOM.
+  document.addEventListener("astro:page-load", init);
 })();`;
 
 /** Staggered start for the n-th revealed piece of the hero. */
@@ -159,10 +206,18 @@ export default function HeroSection({
   next,
   stats,
   photos,
+  children,
 }: {
   next: HeroNext;
   stats: HeroStats;
   photos: HeroPhoto[];
+  /** The Join/Refresh actions, passed as slot children from index.astro so
+   *  they sit between the description and the photo grid. They have to come
+   *  in as children rather than a prop: Astro renders slot children through
+   *  its own pipeline (so a nested `client:load` island still hydrates),
+   *  whereas islands handed over in a prop reach React as an unrenderable
+   *  internal object and blow up the whole SSR render. */
+  children?: React.ReactNode;
 }) {
   // Deterministic order here on purpose — see the top-of-file comment.
   // The actual shuffling happens client-side, after render.
@@ -173,7 +228,7 @@ export default function HeroSection({
     // Plain static markup, same as the headline above it — nothing here
     // needs to hydrate, so (unlike every earlier photo treatment) there's
     // no separate client:load island at all for this section anymore.
-    <section className={`${NAVBAR_CONTAINER_CLASS} flex flex-col items-center pt-20 text-center sm:pt-28 lg:pt-32`}>
+    <section className={`${NAVBAR_CONTAINER_CLASS} flex flex-col items-center pt-16 text-center sm:pt-20 lg:pt-24`}>
       {/* Small stats pill above the headline — live counts from the
           database. A rounded pill with a hairline border. */}
       <div className="mb-6 flex items-center gap-3">
@@ -214,6 +269,7 @@ export default function HeroSection({
       <p className={`hero-reveal mt-6 ${DESCRIPTION_TEXT}`} style={reveal(8)}>
         Home to cubers from all the districts in Kerala.
       </p>
+      {children && <div className="mt-9 flex flex-wrap items-center justify-center gap-3">{children}</div>}
       {/* A bento mosaic, not a uniform grid: most tiles are a plain 1×1
           cell, a couple are a bigger 2×2 cell (LARGE_TILE_INDICES).
           `grid-flow-row-dense` is what makes this safe to hand-place
@@ -227,7 +283,7 @@ export default function HeroSection({
       {rest.length > 0 && (
         // Two real, already-visible buttons (not a hidden-checkbox hack —
         // see the top-of-file comment for why), toggled by
-        // HERO_PHOTO_TOGGLE_SCRIPT below. The opener stays at the top,
+        // HERO_PHOTO_SCRIPT below. The opener stays at the top,
         // aligned/styled the same as the homepage's other "View all X →"
         // preview links (self-start + text-left override the hero's own
         // centered layout); "show fewer" — same alignment/style — sits at
@@ -250,7 +306,7 @@ export default function HeroSection({
         </>
       )}
       {(featured.length > 0 || rest.length > 0) && (
-        <script dangerouslySetInnerHTML={{ __html: `${HERO_PHOTO_SHUFFLE_SCRIPT}\n${HERO_PHOTO_TOGGLE_SCRIPT}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `${HERO_PHOTO_SCRIPT}` }} />
       )}
     </section>
   );

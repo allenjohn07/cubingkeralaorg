@@ -20,12 +20,17 @@ export const SUBSECTION_TITLE = "text-lg font-semibold tracking-tight";
  */
 export const DESCRIPTION_TEXT = "text-base text-muted-foreground";
 
-/** Every inline text link that underlines on hover ("View all …", "Google
- *  Maps", links in competition info) — same color and underline offset.
- *  Button's `link` variant uses the same treatment. */
-export const TEXT_LINK = "text-primary underline-offset-4 hover:underline";
+/** Every inline text link ("View all …", "Google Maps", links in
+ *  competition info). Muted by default, brightening on hover — the same
+ *  treatment as NAVBAR_LINK_CLASS and the Learn page's resource list, and
+ *  the reason links sit muted rather than at full `text-foreground`:
+ *  `--primary` is a neutral tone ≈ `--foreground`, so a link that starts at
+ *  foreground has nowhere to go on hover and reads as having no hover at
+ *  all. Button's `link` variant uses the same treatment. */
+export const TEXT_LINK = "text-muted-foreground transition-colors hover:text-primary";
 
-/** Dropdown triggers styled as links (rankings event/round, admin role):
- *  same colour, weight and hover underline as the link-style Buttons. */
+/** Dropdown triggers (rankings event/round, admin role) — a bordered
+ *  control, same shape and hover as `Button variant="outline" size="sm"`,
+ *  so selectors read as the same family of controls as Refresh/Join. */
 export const LINK_TRIGGER =
-  "inline-flex shrink-0 cursor-pointer items-center text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:underline";
+  "inline-flex h-6.5 shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-input bg-background px-2.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:border-foreground/15 hover:bg-accent hover:text-accent-foreground focus-visible:ring-1 focus-visible:ring-ring";

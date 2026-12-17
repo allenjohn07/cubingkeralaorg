@@ -77,8 +77,8 @@ export function MembersTable({ members, wcaSummaries }: MembersTableProps) {
                   <a
                     href={`/members/${member.wcaid}`}
                     className={cn(
-                      "underline-offset-4 hover:text-primary hover:underline",
-                      isUnavailable && "text-muted-foreground",
+                      "text-muted-foreground transition-colors hover:text-primary",
+                      isUnavailable && "text-muted-foreground/60",
                     )}
                   >
                     {member.name.split("(")[0]}
@@ -89,7 +89,7 @@ export function MembersTable({ members, wcaSummaries }: MembersTableProps) {
                     href={`https://www.worldcubeassociation.org/persons/${member.wcaid}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                    className="font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
                   >
                     {member.wcaid}
                   </a>

@@ -89,8 +89,8 @@ export function RankingsTable({
                   <a
                     href={`/members/${member.person.id}`}
                     className={cn(
-                      "underline-offset-4 hover:text-primary hover:underline",
-                      isUnavailable && "text-muted-foreground",
+                      "text-muted-foreground transition-colors hover:text-primary",
+                      isUnavailable && "text-muted-foreground/60",
                     )}
                   >
                     {member.person.name.split("(")[0]}

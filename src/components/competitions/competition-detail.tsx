@@ -96,7 +96,7 @@ export function CompetitionDetail({ competition, detail, results }: CompetitionD
                         <a
                           key={organizer.id}
                           href={`/members/${organizer.wcaId}`}
-                          className="w-fit hover:text-primary md:text-base"
+                          className="w-fit text-muted-foreground transition-colors hover:text-primary md:text-base"
                         >
                           {organizer.name}
                         </a>

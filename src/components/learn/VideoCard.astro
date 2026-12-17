@@ -2,6 +2,8 @@
 // Plain Astro component, not React — this page has no interactivity at all,
 // so there's nothing to hydrate. Compare to members-table.tsx etc: this file
 // never needs a client:* directive because it's never mounted as an island.
+import { Skeleton } from "@/components/ui/skeleton";
+
 interface Props {
   videoId: string;
   title: string;
@@ -15,14 +17,19 @@ const { videoId, title } = Astro.props;
     <h3 class="text-sm font-medium leading-snug">{title}</h3>
   </div>
   <div class="px-4 pb-4">
-    <div class="aspect-video w-full overflow-hidden rounded-md">
+    {/* Skeleton sits behind the iframe and is hidden once it fires its own
+        load event — a plain inline onload attribute, since this component
+        never hydrates and has no client JS runtime of its own otherwise. */}
+    <div class="relative aspect-video w-full overflow-hidden rounded-md">
+      <Skeleton className="absolute inset-0 h-full w-full rounded-md" />
       <iframe
-        class="h-full w-full"
+        class="relative h-full w-full"
         src={`https://www.youtube.com/embed/${videoId}?rel=0`}
         title={title}
         loading="lazy"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowfullscreen
+        onload="this.previousElementSibling.style.display='none'"
       ></iframe>
     </div>
   </div>

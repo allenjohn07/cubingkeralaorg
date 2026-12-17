@@ -25,7 +25,7 @@ function SidebarStat({ label, children }: { label: string; children: ReactNode }
   return (
     <div className="flex flex-col gap-1">
       <p className="text-sm font-medium text-muted-foreground">{label}</p>
-      <div className="text-foreground">{children}</div>
+      <div className="text-muted-foreground">{children}</div>
     </div>
   );
 }

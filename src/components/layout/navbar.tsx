@@ -6,6 +6,7 @@ import { NavLinks } from "./navbar/nav-links";
 import { LogoLink } from "./logo-link";
 import { MobileMenu } from "./navbar/mobile-menu";
 import { NAVBAR_CONTAINER_CLASS, NAVBAR_LINKS_GAP_CLASS } from "./navbar/layout";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 // currentPath, isAdmin, AND isLoggedIn all come from Layout.astro — computed
@@ -82,16 +83,23 @@ export const Navbar = ({
               {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
 
-            <button
+            {/* Same outline-button treatment as Refresh/Join and the
+                dropdown triggers — only the text colour differs (red for
+                Logout, brand green for Login). */}
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={isLoggedIn ? logout : login}
               className={cn(
-                "hidden cursor-pointer text-sm font-medium underline-offset-4 hover:underline lg:inline-block",
-                isLoggedIn ? "text-destructive" : "text-primary",
+                "hidden cursor-pointer lg:inline-flex",
+                isLoggedIn
+                  ? "text-destructive hover:text-destructive"
+                  : "text-primary hover:text-primary",
               )}
             >
               {isLoggedIn ? "Logout" : "Login"}
-            </button>
+            </Button>
 
             <button
               type="button"

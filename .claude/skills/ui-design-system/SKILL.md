@@ -24,18 +24,62 @@ for `astro-island`/`component-export` if unsure.
   (every `<h1>`, including the landing hero), `SECTION_TITLE` (major page
   sections), `SUBSECTION_TITLE` (panels/blocks inside a section). Never
   hand-write heading sizes.
-- **Action buttons are links:** Refresh, Join Cubing Kerala, "Register for this
-  competition" and "More details on the WCA" are `Button variant="link"
-  className="h-auto px-0"`; dropdown triggers (rankings event/round, admin role)
-  use `LINK_TRIGGER` from `src/lib/typography.ts` — same green text, weight and
-  hover underline. The hero stats pill is a rounded-full bordered pill.
+- **Actions are real buttons, and `outline`+`sm` is the house default:**
+  Refresh, Join Cubing Kerala (outside the hero) and the navbar Login/Logout
+  are all `Button variant="outline" size="sm"`, so they read as one family —
+  including the navbar pair, which takes the shared height with no override.
+  Dropdown triggers (rankings event/round, admin role) use `LINK_TRIGGER`
+  from `src/lib/typography.ts` — a bordered control matching `outline`+`sm`
+  in height, radius and hover. **`sm` is `h-6.5`, and `LINK_TRIGGER` hardcodes
+  the same value**, so changing one means changing the other or the navbar,
+  toolbar buttons and selectors stop lining up. Check it by measuring rendered
+  `boundingBox().height` on each control, not by eye. Inline CTAs that read as a sentence fragment
+  ("Register for this competition", "More details on the WCA") stay
+  `Button variant="link"` — plain `text-primary`, no underline. The hero
+  stats pill is a rounded-full bordered pill.
 - **Buttons have no shadow:** every Button variant, dropdown trigger and the
   hero stats pill are flat (border only). Don't add `shadow*` to button-like controls.
 - **Hovers are neutral:** `--accent` is a neutral grey — hovering a button,
   dropdown trigger or menu item gives a grey lift, and bordered controls also
-  brighten their border slightly (`hover:border-foreground/15`). The brand accent `--primary` is
-  a light fluorescent green (~#5cff52 in dark mode; a deeper vivid green
-  in light mode). Muted links and icons turn `text-primary` (green) on hover.
+  brighten their border slightly (`hover:border-foreground/15`). **`--primary`
+  is deliberately neutral, not a brand colour** — the same tone as
+  `--foreground` (near-black in light mode, off-white in dark), so a filled
+  `variant="default"` button reads as high-contrast black-on-white /
+  white-on-black rather than a coloured accent. (An older version of this
+  doc claimed it was a fluorescent green; `src/styles/global.css` has said
+  otherwise, with a comment explaining the choice.)
+- **Every text link sits muted and brightens on hover:**
+  `text-muted-foreground transition-colors hover:text-primary` — a plain
+  colour change, never an underline. That's `NAVBAR_LINK_CLASS`, `TEXT_LINK`,
+  the `link` Button variant, the Learn page's resource list, the competition
+  organiser list and every data-table row link, so they all behave the same.
+
+  **A link must not start at `text-foreground`.** Because `--primary` is
+  neutral and ≈ `--foreground`, `text-foreground hover:text-primary` resolves
+  to practically the same colour twice and reads as having no hover at all.
+  This is not hypothetical: when the underlines were removed, every link
+  still sitting at foreground (both competition tables, the members and
+  rankings name columns, the organiser list) silently lost its only hover
+  feedback, because the underline had been doing all the work. If a link
+  needs to be visually prominent, give it weight or an icon — not
+  `text-foreground`. Verify a hover change by reading computed colour before
+  and after `hover()`, not by eye.
+
+  Where muting a link would erase a meaning the brightness was carrying,
+  push the dimmer state further rather than reverting: the rankings/members
+  tables mark unavailable rows `text-muted-foreground/60` so they still read
+  as dimmer than a normal (now muted) name.
+- **Text colour is two tiers, and the bright tier is small.** `text-foreground`
+  is reserved for headings (`PAGE_TITLE` / `SECTION_TITLE` / `SUBSECTION_TITLE`
+  and the markdown prose headings), deliberate emphasis (`<strong>`, the hero
+  pill's stat numbers), and chrome that isn't body text (the logo wordmark, the
+  hamburger icon, a search field's typed value — muted there would read as
+  disabled). **Everything else is `text-muted-foreground`:** `DetailRow` labels
+  *and* their values, `<dt>`/`<dd>` pairs, body copy, table cells and links.
+  Reach for weight (`font-medium`) or size to separate a label from its value,
+  not colour. Writing `text-foreground` on a new value or paragraph is what
+  previously made detail pages disagree with the tables — the same kind of data
+  rendered bright in `DetailRow` and muted in a table cell.
 - **Descriptions use `DESCRIPTION_TEXT`** (`src/lib/typography.ts`,
   `text-base text-muted-foreground`) — every muted paragraph under a heading
   (hero, section intros, page subtitles) shares it, so they're all one size.
@@ -107,6 +151,13 @@ every list page (Competitions, Rankings, Members) and their homepage preview sec
 - `DATA_GRID_TABLE`, `DATA_GRID_ROW`, `DATA_GRID_CELL`, `DATA_GRID_HEAD`,
   `DATA_GRID_TOOLBAR` — the individual piece classes
 
+**Cells are `text-muted-foreground`**, so a row reads as one even tone and the
+header is set apart by weight (`font-medium`) rather than colour. This follows
+from the link rule above: the name links in these tables are muted and brighten
+on hover, so leaving the plain data columns at `text-foreground` made the
+non-interactive text out-shout the interactive text. Keep new columns on the
+shared classes rather than adding `text-foreground` back to one of them.
+
 `src/components/ui/table.tsx` provides the underlying `Table`/`TableHeader`/`TableRow`/
 `TableHead`/`TableBody`/`TableCell` primitives these classes are applied to.
 
@@ -125,7 +176,7 @@ simplified duplicate table with different columns. Pattern (see
   />
 </div>
 <p className="mt-3 text-sm">
-  <a href="/full-page" className="text-primary hover:underline">View full X →</a>
+  <a href="/full-page" className={TEXT_LINK}>View full X →</a>
 </p>
 ```
 
@@ -213,12 +264,27 @@ On mobile this stacks (media first, centered); at `lg:` it goes side-by-side.
     to 60s fresh / 24h stale for anonymous visitors), so a server-computed
     shuffle would get frozen into that cached response and show the same
     "random" set to every visitor for most of a day instead of "every time
-    the page loads". The script reads every rendered `.hero-photo-img`'s
-    current `src`/`srcset`/`alt`, Fisher-Yates shuffles that list, then
-    writes it back onto the *same* elements — the bento layout's CSS
-    (which positions are the big `2×2` cells) is keyed to DOM position,
-    not content, so this only ever changes which photo is where, never the
-    mosaic's shape. **Plain vanilla JS via `dangerouslySetInnerHTML`, not a
+    the page loads". The script Fisher-Yates shuffles the **tile elements
+    themselves** across both grids, re-appends them in the new order, then
+    re-applies the positional `col-span-2 row-span-2` classes and the
+    matching `sizes` — so the contents move but the mosaic's shape doesn't.
+
+    **It must never mutate `src`/`srcset`.** Both alternatives were tried
+    and both broke images: swapping those attributes between rendered
+    `<img>`s aborts and restarts any fetch already in flight (intermittently
+    blank tiles on reload and on view-transition soft navs), and holding the
+    URLs in `data-src` for the script to assign made every photo depend on
+    the script running — one load where it didn't, or one stalled request,
+    left a tile permanently blank. Moving nodes has neither problem: the
+    real `src`/`srcset` ship in the HTML so the preload scanner fetches them
+    immediately and the grid renders fine with JS disabled entirely, and a
+    moved element keeps whatever it already loaded. Treat the shuffle as
+    progressive enhancement, never as the thing that makes images appear.
+    For the same reason there's no loading skeleton on these tiles: an
+    `animate-pulse` placeholder was added once and removed — the pulse
+    animates the tile's opacity, which the loaded photo *inherits*, so the
+    whole mosaic breathed between ~70% and 100% forever and read as a
+    skeleton that never finished. **Plain vanilla JS via `dangerouslySetInnerHTML`, not a
     React island** — same reason `EventStickerCycle` embeds raw SVG the
     same way, and the same pattern as `Layout.astro`'s own anti-FOUC theme
     script: this is static, non-hydrated markup, so a plain inline script
@@ -252,6 +318,21 @@ On mobile this stacks (media first, centered); at `lg:` it goes side-by-side.
   `<script>` tags in otherwise-static markup, acting on plain DOM
   elements/classes — so this section is still **plain server-rendered
   markup**, no `relative`/min-height wrapper, same as the headline above it.
+
+  **Any inline `<script>` like these must re-run itself on
+  `astro:page-load`.** `ClientRouter` stamps an inline script with
+  `data-astro-exec` after its first execution and never runs it again, so
+  after any soft navigation (clicking the logo back to `/`, say) the
+  swapped-in DOM is brand new but the script is not re-executed — listeners
+  bound to the old elements are gone and the new ones are inert. This
+  silently broke the hero's "view more photos" button and the shuffle:
+  both worked on a hard reload and did nothing after a logo click. The fix
+  is the pattern now in `HERO_PHOTO_SCRIPT` — put the work in an `init()`,
+  call it once, and also `document.addEventListener("astro:page-load",
+  init)` (`document` survives swaps, so one listener covers every later
+  navigation). Make `init()` idempotent with a marker attribute on the
+  element it touches rather than a module-level flag, since the flag would
+  persist across swaps while the elements do not.
 
 ## Motion
 

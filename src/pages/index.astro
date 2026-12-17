@@ -8,12 +8,14 @@ import { AchievementBanner } from "@/components/home/achievement-banner";
 import { RankingsPreviewSection } from "@/components/home/rankings-preview-section";
 import { MembersPreviewSection } from "@/components/home/members-preview-section";
 import { CommunityBannerSection } from "@/components/home/community-banner-section";
+import { JoinButton } from "@/components/members/join-button";
 import { env } from "cloudflare:workers";
 import { getDb } from "@/db/client";
 import { getUpcomingCompetitions, getPastCompetitions } from "@/db/queries/competitions";
 import { getAllMembers, getWcaSummaryForMembers, getRankingsWcaDataForMembers } from "@/db/queries/members";
 import { getAllPhotos } from "@/db/queries/photos";
 import { mediaImageUrl, mediaImageSrcSet } from "@/config/media";
+import { readSession } from "@/lib/auth/session";
 
 // D1-backed queries (Phase 4) — bindings come from `cloudflare:workers`,
 // not Astro.locals.runtime.env (removed in this @astrojs/cloudflare
@@ -50,6 +52,12 @@ const heroPhotos = photos.map((photo) => ({
 const next = upcoming[0];
 // Hero stats pill: live member count and non-cancelled past competitions.
 const competitionsHeld = allPast.filter((competition) => !competition.cancelled_at).length;
+
+const session = await readSession(Astro.cookies);
+const isLoggedIn = !!session;
+// Already have the full members list fetched above — no need for a second
+// DB query just to check whether the viewer is in it.
+const isMember = !!session && members.some((member) => member.wcaid === session.me.wca_id);
 ---
 
 <Layout
@@ -66,11 +74,16 @@ const competitionsHeld = allPast.filter((competition) => !competition.cancelled_
       renders all of this as part of its own static markup (a `photos`
       prop, nothing more) — still no separate island/hydration needed for
       this section. */}
+  {/* Join goes in as a slot child, not a prop — HeroSection lays it out
+      between the description and the photo grid. See its own comment for
+      why a prop doesn't work for islands. */}
   <HeroSection
     next={next ? { id: next.id, name: next.name } : null}
     stats={{ memberCount: members.length, competitionsHeld }}
     photos={heroPhotos}
-  />
+  >
+    <JoinButton client:load isLoggedIn={isLoggedIn} isMember={isMember} />
+  </HeroSection>
 
   <div class="mt-24 flex flex-col gap-28 sm:mt-32 sm:gap-36">
     <div>

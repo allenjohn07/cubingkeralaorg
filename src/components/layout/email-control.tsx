@@ -115,7 +115,7 @@ export function EmailControl({ isLoggedIn, initialProfile }: EmailControlProps) 
               placeholder="you@example.com"
               required
             />
-            <label className="flex items-center gap-2 text-sm text-foreground">
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
               <input
                 type="checkbox"
                 checked={consent}
